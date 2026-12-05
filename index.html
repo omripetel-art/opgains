@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{if(!(localStorage.getItem('acc')&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -189,6 +190,14 @@ textarea{width:100%;font:15px inherit;font-family:inherit;padding:9px;border:1.5
 .mrk{display:block;font-size:12px;margin-top:2px;line-height:1.4}.mrk.l2{color:var(--acc)}.mrk.l1{color:#ffd54a}.mrk.l0{color:var(--kc)}.mst{display:block;font-size:11px;color:var(--mute);margin-top:1px}
 .mdet{margin-top:6px}.mdet summary{cursor:pointer;color:var(--acc);font-weight:700}.mdet ul{margin:6px 0 0;padding-inline-start:18px}.mdet li{margin-bottom:4px}
 .fq{margin:8px 0 4px;font-size:15px}#fo .mrk,.li .mrk{margin-top:3px}.mrk.rt0{color:var(--acc)}.mrk.rt1{color:#ffd54a}.mrk.rt2{color:var(--hot)}.li.onr{--gc:var(--cb)}
+.lk body>*:not(#lock):not(#toast){visibility:hidden}.lk{overflow:hidden}
+#lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:14px;overflow-y:auto}#lock.hide{display:none}
+.lkc{width:min(100%,400px);padding:6px 0}.lkc h2{font-size:22px;margin:0 0 8px}.lkc .lkb{font:800 34px/1 'Space Grotesk',sans-serif;color:var(--acc);text-align:center;margin:0 0 16px;direction:ltr}
+.lkc input[type=text],.lkc input[type=password]{margin-bottom:8px}.lkc .err,#acf .err{color:var(--hot);font-size:13px;min-height:18px;margin:2px 0 4px}
+.lkchk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);margin:4px 0}.lkchk input{width:18px;height:18px;padding:0;margin:0;flex:none}
+.rcd{font:800 28px/1.2 'Space Grotesk',monospace;letter-spacing:3px;direction:ltr;text-align:center;background:var(--bg);border:1.5px dashed var(--acc);border-radius:12px;padding:14px 6px;margin:10px 0;user-select:all;overflow-wrap:anywhere}
+.lkc .sec{width:100%;margin-top:8px}.lkc .lnk{display:block;margin:12px auto 0}.lkc .dgr2{color:var(--hot);border-color:var(--hot)}
+.lkl{display:flex;justify-content:center;margin:0 0 14px}.lkl svg{width:132px;height:90px}
 </style>
 </head>
 <body>
@@ -292,6 +301,7 @@ textarea{width:100%;font:15px inherit;font-family:inherit;padding:9px;border:1.5
 <div id="adv" class="hide"><div class="hdc"><h2 id="advt">💡 שים לב</h2><div id="advm" style="font-size:14px"></div><div id="advl"></div><div class="advr"><button class="sec" id="advx">ביטול</button><button class="sec" id="advy">הוסף בכל זאת</button></div></div></div>
 <div id="sheet" class="hide"><div class="bd" id="sbd"></div><div class="pn"><div class="ph"><b id="stl"></b><button id="sx" aria-label="סגור">✕</button></div><div id="sb"></div></div></div>
 <div id="toast"></div>
+<div id="lock" class="hide"><div class="lkc" id="lkc"></div></div>
 <div id="uwm" class="hide" role="alertdialog" aria-modal="true"><div class="bd" id="uwbd"></div><div class="dc"><div class="uwi">⚠️</div><h3 id="uwh">חריגה מהמומלץ</h3><p id="uwt"></p><button class="pri" id="uwok" style="margin:0">הבנתי</button></div></div>
 <div id="dlg" class="hide"><div class="bd" id="dbd"></div><div class="dc"><p id="dm"></p><div class="dbt"><button class="sec" id="dno">ביטול</button><button class="dgr" id="dyes">כן, מחק</button></div></div></div>
 <div id="undo"><span>נמחק.</span><button id="ub">↩ החזר</button><button id="ux" class="ux" aria-label="סגור">✕</button></div>
@@ -1182,9 +1192,102 @@ function hdFlow(){
 function nmDone(v){v=String(v||'').trim().slice(0,30);if(v){NM=v;sv('nm',v)}else sv('nms',1);$('nmo').className='hide';document.body.style.overflow='';nmShow();hdFlow()}
 $('nmok').addEventListener('click',function(){nmDone($('nmi').value)});
 $('nmsk').addEventListener('click',function(){nmDone('')});
+/* ===== נעילה: שם משתמש וסיסמה (נשמרים רק בטלפון) ===== */
+var ACC=ls('acc',null),LKON=typeof claude=='undefined',LKM='new',LKCB=null,LKRC='',LKW=false,LKKEEP=true;
+function b64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function rnd(n){var u=new Uint8Array(n);try{crypto.getRandomValues(u)}catch(e){for(var i=0;i<n;i++)u[i]=Math.floor(Math.random()*256)}return u}
+async function hpw(pw,sl,m){
+ try{if(m!='f'&&window.crypto&&crypto.subtle){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(sl),iterations:120000,hash:'SHA-256'},k,256);return 'p:'+b64(new Uint8Array(bits))}}catch(e){}
+ var h1=5381,h2=52711,s=sl+'|'+pw;for(var r=0;r<3;r++)for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=((h1<<5)+h1+c)|0;h2=((h2*33)^c)|0}
+ return 'f:'+(h1>>>0).toString(36)+(h2>>>0).toString(36)}
+async function hchk(pw,sl,st){return (await hpw(pw,sl,String(st).charAt(0)=='f'?'f':'p'))==st}
+function rcMake(){var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=rnd(8),s='';for(var i=0;i<8;i++)s+=al.charAt(u[i]%al.length);return s}
+function rcFmt(s){return s.slice(0,4)+'-'+s.slice(4)}
+function rcNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function unNorm(s){return String(s||'').trim().toLowerCase()}
+async function accCreate(u,pw){var s=b64(rnd(16)),rs=b64(rnd(16)),rc=rcMake();
+ var a={v:1,u:u,s:s,h:await hpw(pw,s),rs:rs,rh:await hpw(rc,rs)};sv('acc',a);ACC=a;return rc}
+async function accCheckPw(pw){return !!ACC&&await hchk(pw,ACC.s,ACC.h)}
+async function accCheck(u,pw){return !!ACC&&unNorm(u)==unNorm(ACC.u)&&await accCheckPw(pw)}
+async function accSetPw(pw){var a=ACC;a.s=b64(rnd(16));a.h=await hpw(pw,a.s);sv('acc',a);ACC=a}
+async function accNewRc(){var a=ACC,rc=rcMake();a.rs=b64(rnd(16));a.rh=await hpw(rc,a.rs);sv('acc',a);ACC=a;return rc}
+function lkWait(){var t=ls('acct',{n:0,u:0}),w=t.u-Date.now();return w>0?Math.ceil(w/1000):0}
+function lkFail(){var t=ls('acct',{n:0,u:0});t.n++;if(t.n>=5)t.u=Date.now()+30000*Math.min(t.n-4,10);sv('acct',t)}
+function lkOk(){sv('acct',{n:0,u:0})}
+function lkErr(m){var e=$('lke');if(e)e.textContent=m||''}
+function lkDone(){document.documentElement.classList.remove('lk');$('lock').className='hide';document.body.style.overflow='';var f=LKCB;LKCB=null;if(f)f()}
+function lkOpen(keep){try{sessionStorage.setItem('unl','1')}catch(e){}try{if(keep)localStorage.setItem('accKeep','1');else localStorage.removeItem('accKeep')}catch(e){}lkDone()}
+function lkGate(cb){
+ if(!LKON){document.documentElement.classList.remove('lk');cb();return}
+ LKCB=cb;var un=false;try{un=sessionStorage.getItem('unl')=='1'||localStorage.getItem('accKeep')=='1'}catch(e){}
+ if(ACC&&un){lkDone();return}
+ LKM=ACC?'login':'new';$('lock').className='';document.body.style.overflow='hidden';lkRender()}
+function lkRender(){var c=$('lkc'),lg=document.querySelector('.top svg'),h=lg?'<div class="lkl">'+lg.outerHTML+'</div>':'<div class="lkb">OP Gains</div>',pf='lkp';LKW=false;
+ if(LKM=='new')h+='<h2>ברוכים הבאים 👋</h2><div class="note" style="margin:0 0 10px">בחר שם משתמש וסיסמה. הם נשמרים רק בטלפון הזה ומונעים כניסה לאחרים.</div>'
+  +'<label>שם משתמש</label><input id="lku" type="text" maxlength="30" autocomplete="username" placeholder="השם שלך"><label>סיסמה (לפחות 4 תווים)</label><input id="lkp" type="password" autocomplete="new-password"><label>אימות סיסמה</label><input id="lkp2" type="password" autocomplete="new-password">'
+  +'<label class="lkchk"><input type="checkbox" id="lkshow"> הצג סיסמה</label><label class="lkchk"><input type="checkbox" id="lkk" checked> השאר אותי מחובר בטלפון הזה</label><div class="err" id="lke"></div><button class="pri" id="lknew">צור חשבון והמשך</button>',pf='lku';
+ else if(LKM=='login')h+='<h2>ברוכים השבים 👋</h2><label>שם משתמש</label><input id="lku" type="text" maxlength="30" autocomplete="username" value="'+escH(ACC.u)+'"><label>סיסמה</label><input id="lkp" type="password" autocomplete="current-password">'
+  +'<label class="lkchk"><input type="checkbox" id="lkshow"> הצג סיסמה</label><label class="lkchk"><input type="checkbox" id="lkk" checked> השאר אותי מחובר בטלפון הזה</label><div class="err" id="lke"></div><button class="pri" id="lkin">כניסה</button><button class="lnk" id="lkfg">שכחתי סיסמה</button>';
+ else if(LKM=='forgot')h+='<h2>איפוס סיסמה</h2><div class="note" style="margin:0 0 10px">הזן את קוד השחזור שקיבלת כשיצרת את החשבון ובחר סיסמה חדשה.</div>'
+  +'<label>קוד שחזור</label><input id="lkc2" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" style="direction:ltr;text-align:center"><label>סיסמה חדשה (לפחות 4 תווים)</label><input id="lkp" type="password" autocomplete="new-password"><label>אימות סיסמה</label><input id="lkp2" type="password" autocomplete="new-password">'
+  +'<label class="lkchk"><input type="checkbox" id="lkshow"> הצג סיסמה</label><div class="err" id="lke"></div><button class="pri" id="lkrs">אפס סיסמה</button><button class="sec" id="lkbk">חזרה</button>'
+  +'<div class="note" style="margin:14px 0 6px">אין לך את הקוד? אפשר רק לאפס את האפליקציה: כל הנתונים בטלפון הזה יימחקו (אפשר לשחזר אחר כך מקובץ גיבוי).</div><button class="sec dgr2" id="lkwipe">איפוס מלא ומחיקת הנתונים</button>',pf='lkc2';
+ else h+='<h2>🗝️ קוד השחזור שלך</h2><div class="note" style="margin:0 0 6px">אם תשכח את הסיסמה, הקוד הזה מאפשר להגדיר סיסמה חדשה. אין שרת ואין מייל, ולכן בלי הקוד אי אפשר לשחזר, והאפשרות היחידה היא מחיקת כל הנתונים. כדאי לצלם מסך או לרשום אותו במקום בטוח.</div><div class="rcd" id="lkrcd">'+rcFmt(LKRC)+'</div><button class="sec" id="lkcopy">📋 העתק</button><button class="pri" id="lkcont" style="margin-top:8px">שמרתי את הקוד, המשך</button>',pf='';
+ c.innerHTML=h;var f=pf&&$(pf);if(f)setTimeout(function(){var a=document.activeElement;if(!a||a==document.body)try{f.focus()}catch(e){}},60)}
+async function lkNew(){var u=$('lku').value.trim().slice(0,30),p=$('lkp').value,p2=$('lkp2').value;
+ if(u.length<2)return lkErr('שם משתמש קצר מדי (לפחות 2 תווים)');
+ if(p.length<4)return lkErr('הסיסמה קצרה מדי (לפחות 4 תווים)');
+ if(p!=p2)return lkErr('הסיסמאות לא זהות');
+ LKKEEP=$('lkk').checked;$('lknew').disabled=true;
+ try{LKRC=await accCreate(u,p)}catch(e){$('lknew').disabled=false;return lkErr('לא הצלחתי ליצור חשבון, נסה שוב')}
+ if(!NM){NM=u;sv('nm',u)}
+ LKM='rc';lkRender()}
+async function lkIn(){var w=lkWait();if(w)return lkErr('יותר מדי נסיונות. נסה שוב בעוד '+w+' שניות');
+ var u=$('lku').value,p=$('lkp').value,k=$('lkk').checked,ok=false;$('lkin').disabled=true;
+ try{ok=await accCheck(u,p)}catch(e){}
+ if(ok){lkOk();lkOpen(k)}else{lkFail();$('lkin').disabled=false;lkErr('שם משתמש או סיסמה לא נכונים')}}
+async function lkRs(){var w=lkWait();if(w)return lkErr('יותר מדי נסיונות. נסה שוב בעוד '+w+' שניות');
+ var c=rcNorm($('lkc2').value),p=$('lkp').value,p2=$('lkp2').value,ok=false;
+ if(c.length!=8)return lkErr('קוד השחזור הוא 8 תווים');
+ if(p.length<4)return lkErr('הסיסמה קצרה מדי (לפחות 4 תווים)');
+ if(p!=p2)return lkErr('הסיסמאות לא זהות');
+ $('lkrs').disabled=true;try{ok=await hchk(c,ACC.rs,ACC.rh)}catch(e){}
+ if(!ok){lkFail();$('lkrs').disabled=false;return lkErr('קוד שחזור לא נכון')}
+ lkOk();await accSetPw(p);LKRC=await accNewRc();LKKEEP=true;LKM='rc';lkRender()}
+function wipeAll(){try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}try{if(DB)DB.close();indexedDB.deleteDatabase('coachph')}catch(e){}setTimeout(function(){try{location.reload()}catch(e){}},500)}
+$('lock').addEventListener('click',function(e){var id=e.target.id;
+ if(id=='lknew')lkNew();else if(id=='lkin')lkIn();else if(id=='lkrs')lkRs();
+ else if(id=='lkfg'){LKM='forgot';lkRender()}else if(id=='lkbk'){LKM='login';lkRender()}
+ else if(id=='lkwipe'){if(!LKW){LKW=true;e.target.textContent='לחץ שוב לאישור: כל הנתונים יימחקו';return}wipeAll()}
+ else if(id=='lkcopy'){try{navigator.clipboard.writeText(LKRC).then(function(){e.target.textContent='הועתק ✓'},function(){})}catch(x){}}
+ else if(id=='lkcont')lkOpen(LKKEEP)});
+$('lock').addEventListener('change',function(e){if(e.target.id=='lkshow'){var t=e.target.checked?'text':'password';[].forEach.call($('lkc').querySelectorAll('#lkp,#lkp2'),function(i){i.type=t})}});
+$('lock').addEventListener('keydown',function(e){if(e.key!='Enter'||e.target.tagName!='INPUT'||e.target.type=='checkbox')return;var b=$('lknew')||$('lkin')||$('lkrs');if(b&&!b.disabled)b.click()});
+function accCard(){
+ if(!LKON)return '<div class="card" style="margin:0 0 10px"><div class="sh"><h2>🔒 נעילה</h2></div><div class="note" style="margin:0">שם משתמש וסיסמה פעילים באפליקציה המותקנת בטלפון, לא בתצוגה הזאת.</div></div>';
+ if(!ACC)return '';
+ var kp=false;try{kp=localStorage.getItem('accKeep')=='1'}catch(e){}
+ return '<div class="card" style="margin:0 0 10px"><div class="sh"><h2>🔒 חשבון ונעילה</h2></div><div class="note" style="margin:0 0 8px">מחובר בשם <b>'+escH(ACC.u)+'</b>. השם והסיסמה נשמרים רק בטלפון הזה.</div>'
+  +'<label class="lkchk"><input type="checkbox" id="acke"'+(kp?' checked':'')+'> השאר אותי מחובר בטלפון הזה</label>'
+  +'<div class="stb"><button id="aclk">🔒 נעל עכשיו</button><button id="acpw">🔑 שנה סיסמה</button></div><div class="stb"><button id="acrc" style="flex:1 1 100%">🗝️ קוד שחזור חדש</button></div><div id="acf"></div></div>'}
+function accForm(m){var h='<label>הסיסמה הנוכחית</label><input id="acp0" type="password" autocomplete="current-password">';
+ if(m=='pw')h+='<label>סיסמה חדשה (לפחות 4 תווים)</label><input id="acp1" type="password" autocomplete="new-password"><label>אימות סיסמה חדשה</label><input id="acp2" type="password" autocomplete="new-password">';
+ h+='<div class="err" id="acer"></div><button class="pri" id="'+(m=='pw'?'acpwgo':'acrcgo')+'">'+(m=='pw'?'שמור סיסמה חדשה':'צור קוד חדש')+'</button>';$('acf').innerHTML=h}
+async function accDo(m){var er=$('acer'),w=lkWait();if(w){er.textContent='יותר מדי נסיונות. נסה שוב בעוד '+w+' שניות';return}
+ var ok=false;try{ok=await accCheckPw($('acp0').value)}catch(x){}
+ if(!ok){lkFail();er.textContent='הסיסמה הנוכחית לא נכונה';return}lkOk();
+ if(m=='pw'){var a=$('acp1').value,b=$('acp2').value;if(a.length<4){er.textContent='הסיסמה החדשה קצרה מדי';return}if(a!=b){er.textContent='הסיסמאות לא זהות';return}
+  await accSetPw(a);$('acf').innerHTML='<div class="note" style="color:var(--acc)">הסיסמה עודכנה ✓</div>'}
+ else{var rc=await accNewRc();$('acf').innerHTML='<div class="note">קוד השחזור החדש (הקוד הישן כבר לא תקף). כדאי לצלם מסך ולשמור:</div><div class="rcd">'+rcFmt(rc)+'</div>'}}
+function accClick(e){var id=e.target.id;
+ if(id=='acke'){try{if(e.target.checked)localStorage.setItem('accKeep','1');else localStorage.removeItem('accKeep')}catch(x){}return}
+ if(id=='aclk'){try{sessionStorage.removeItem('unl');localStorage.removeItem('accKeep')}catch(x){}location.reload();return}
+ if(id=='acpw')accForm('pw');else if(id=='acrc')accForm('rc');else if(id=='acpwgo')accDo('pw');else if(id=='acrcgo')accDo('rc')}
 $('nmi').addEventListener('keydown',function(e){if(e.key=='Enter')nmDone($('nmi').value)});
 nmShow();
-if(!NM&&!ls('nms',0)){$('nmo').className='';document.body.style.overflow='hidden'}else hdFlow();
+lkGate(function(){if(!NM&&!ls('nms',0)){$('nmo').className='';document.body.style.overflow='hidden'}else hdFlow()});
 (function(){
  function R(w,to){return[new RegExp('(^|[^א-ת])(ו?)'+w+'(?![א-ת])','g'),'$1$2'+to]}
  var IM=[['הוסף','הוסיפי'],['הכנס','הכניסי'],['הזן','הזיני'],['החזר','החזירי'],['החל','החילי'],['החלף','החליפי'],['התחל','התחילי'],['הסר','הסירי'],['הסתר','הסתירי'],['חזור','חזרי'],['חפש','חפשי'],['כתוב','כתבי'],['לחץ(?! דם)','לחצי'],['מחק','מחקי'],['משוך','משכי'],['נסה','נסי'],['נקה','נקי'],['סגור','סגרי'],['פתח','פתחי'],['צלם','צלמי'],['צמצם','צמצמי'],['שמור','שמרי'],['שים','שימי'],['שקול','שקלי'],['תן','תני'],['הישאר','הישארי'],['גרור','גררי'],['הרם','הרימי'],['עצור','עצרי'],['רד','רדי'],['בחר','בחרי'],['אשר','אשרי'],['דלג','דלגי'],['פנה','פני'],['התאם','התאימי'],['השווה','השוי'],['טען','טעני'],['מלא את','מלאי את'],
@@ -1282,7 +1385,7 @@ function wConnect(){
  .catch(function(e){WSt.busy=false;var n=e&&e.name;wMsg(n=='NotFoundError'?'לא נבחר שעון. ודא שהבלוטות׳ דלוק בטלפון ושהשעון במצב זיווג.':(n=='SecurityError'||n=='NotAllowedError'?'הדפדפן חסם את הבלוטות׳ בתצוגה הזו. אפשר לפתוח את האפליקציה המותקנת ב-Chrome.':'החיבור נכשל. נסה שוב, קרוב לשעון.'),'err')})}
  catch(e){WSt.busy=false;wMsg('החיבור לא זמין בתצוגה הזו.','err')}}
 function setRender(){
- $('sb').innerHTML='<div class="card" style="margin:0 0 10px"><div class="sh"><h2>👤 השם שלי</h2></div><label>איך לקרוא לך?</label><input id="nmv" maxlength="30" placeholder="השם שלך" value="'+escH(NM)+'"><button class="pri" id="nmsv">💾 שמור שם</button></div><div class="card" style="margin:0 0 10px"><div class="sh"><h2>⌚ שעון חכם</h2></div><div id="wst" class="note" style="margin:0"></div>'
+ $('sb').innerHTML='<div class="card" style="margin:0 0 10px"><div class="sh"><h2>👤 השם שלי</h2></div><label>איך לקרוא לך?</label><input id="nmv" maxlength="30" placeholder="השם שלך" value="'+escH(NM)+'"><button class="pri" id="nmsv">💾 שמור שם</button></div>'+accCard()+'<div class="card" style="margin:0 0 10px"><div class="sh"><h2>⌚ שעון חכם</h2></div><div id="wst" class="note" style="margin:0"></div>'
  +'<button class="pri" id="wcon" style="margin-top:8px"></button><div id="wmsg" class="wmsg"></div>'
  +'<div class="wtl"><div>👟 צעדים היום<b id="wsp">—</b></div><div>😴 שינה הלילה<b id="wsl">—</b></div><div>❤️ דופק<b id="whr">—</b></div><div>🔋 סוללה<b id="wbat">—</b></div></div>'
  +'<label>צעדים היום (הזנה ידנית)</label><input id="wsi" type="number" inputmode="numeric" placeholder="למשל 8000"><button class="pri" id="wssv">💾 שמור צעדים</button>'
@@ -1292,7 +1395,8 @@ function setRender(){
 function setOpen(){openSheet('⚙️ אפשרויות',setRender);
  $('sb').oninput=null;
  $('sb').onclick=function(e){var id=e.target.id;
-  if(id=='wcon')wConnect();
+  if(id&&id.indexOf('ac')==0)accClick(e);
+  else if(id=='wcon')wConnect();
   else if(id=='nmsv'){NM=$('nmv').value.trim().slice(0,30);sv('nm',NM);nmShow();flash(e.target)}
   else if(id=='wssv'){var n=parseInt($('wsi').value,10),t=ds(new Date());if(isNaN(n)||n<0)delete STP[t];else STP[t]=Math.min(n,200000);sv('stp',STP);wUpd();flash(e.target)}}}
 $('gearb').addEventListener('click',setOpen);
@@ -1483,7 +1587,8 @@ BK.push('inj','wgo');
 
 $('tonut').addEventListener('click',function(){tab(1)});
 if(!ls('prof',null))tab(5);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+
+try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js')}catch(e){}
 </script>
 </body>
 </html>
