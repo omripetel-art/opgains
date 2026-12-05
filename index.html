@@ -2117,10 +2117,10 @@ gyCnt();
 
 /* ===== קרדיו וספורט: טיימר + דופק מהשעון או הזנה ידנית ===== */
 var CDA=[['run','🏃','ריצה',9.8,'km'],['walk','🚶','הליכה',3.5,'km'],['incl','⛰️','הליכה בשיפוע',6,'km'],['swim','🏊','שחייה',7,'m'],['bike','🚴','רכיבה על אופניים',7.5,'km'],['ellip','〰️','אליפטיקל',5,''],['row','🚣','חתירה',7,'km'],['stairs','🪜','מדרגות',9,''],['bball','🏀','כדורסל',6.5,''],['fball','⚽','כדורגל',7,''],['padel','🎾','פאדל',6,''],['tennis','🎾','טניס',7.3,''],['vball','🏐','כדורעף',4,''],['rope','🪢','קפיצה בחבל',11,''],['hiit','🔥','אימון אינטרוולים',8,''],['box','🥊','אגרוף',7.8,''],['dance','💃','ריקוד',5,''],['other','🏅','ספורט אחר',5,'']];
-var CDL=ls('cdl',[]),CDK=ls('cda','run'),CT=ls('ctm',{s:0,a:0}),CHR=ls('chr',[]),CDM='l',CDE=1,CDW=0;BK.push('cdl');
+var CDL=ls('cdl',[]),CDK=ls('cda','run'),CTM=ls('ctm',{s:0,a:0}),CHR=ls('chr',[]),CDM='l',CDE=1,CDW=0;BK.push('cdl');
 function cdA(k){for(var i=0;i<CDA.length;i++)if(CDA[i][0]==k)return CDA[i];return CDA[CDA.length-1]}
-function cdEl(){return(CT.a||0)+(CT.s?Date.now()-CT.s:0)}
-function cdSv(){try{localStorage.setItem('ctm',JSON.stringify(CT));localStorage.setItem('chr',JSON.stringify(CHR))}catch(e){}}
+function cdEl(){return(CTM.a||0)+(CTM.s?Date.now()-CTM.s:0)}
+function cdSv(){try{localStorage.setItem('ctm',JSON.stringify(CTM));localStorage.setItem('chr',JSON.stringify(CHR))}catch(e){}}
 function cdP(){var p=ls('prof',null)||{};return{w:parseFloat(p.w)||parseFloat($('wt').value)||70,a:parseFloat(p.a)||parseFloat($('age').value)||30,f:(p.s||$('sex').value)=='f'}}
 function cdKc(a,min,hr,e){var P=cdP();if(hr>=90&&hr<=200){var k=min*((P.f?-20.4022+0.4472*hr-0.1263*P.w+0.074*P.a:-55.0969+0.6309*hr+0.1988*P.w+0.2017*P.a)/4.184);return{c:Math.max(0,Math.round(k)),h:1}}
  return{c:Math.round(cdA(a)[3]*[0.75,1,1.25][e==null?1:e]*P.w*min/60),h:0}}
@@ -2132,9 +2132,9 @@ function cdMode(){$('cdl').className=CDM=='l'?'':'hide';$('cdf').className=CDM==
 function cdHR(){var e=$('cdh'),h;if(!btOK())h=OPN?'<small class="u">חיבור שעון לדופק עוד לא זמין באפליקציה. בינתיים אפשר לחבר את השעון מהאתר בדפדפן.</small>':'';else if(WSt.on&&WSt.hr!=null)h='❤️ <b>'+WSt.hr+'</b> <span class="hz">'+hrZone(WSt.hr)+'</span>'+(CHR.length>5?' · ממוצע '+Math.round(CHR.reduce(function(a,x){return a+x},0)/CHR.length):'')+' <button type="button" id="hrd" class="lnk" style="font-size:12px">✕ נתק</button>';
  else if(WSt.on)h='❤️ מחכה לדופק מהשעון...';else if(WSt.busy||WSt.want)h='❤️ '+escH(WSt.msg||'מתחבר...')+(WSt.busy?'':' <button type="button" id="hrd" class="lnk" style="font-size:12px">✕ נתק</button> <button type="button" id="hrca" class="lnk" style="font-size:12px">🔍 להצגת כל המכשירים</button>');else h='<button type="button" id="hrc">❤️ חבר שעון לדופק</button> <button type="button" id="hrca" class="lnk" style="font-size:12px">🔍 להצגת כל המכשירים</button> <button type="button" id="gdo" class="lnk" style="font-size:12px">❓ איך מחברים שעון</button>';
  if(e.getAttribute('data-h')!==h){e.setAttribute('data-h',h);e.innerHTML=h}}
-function cdTick(){if($('p2c').className=='hide'||CUR!=2)return;$('cdt').textContent=fmt(cdEl());$('cdt').style.color=CT.s?'var(--acc)':'';var g=CT.s?'⏸ עצור':(CT.a?'▶ המשך':'▶ התחלה');if($('cdgo').getAttribute('data-t')!==g){$('cdgo').setAttribute('data-t',g);$('cdgo').textContent=g}cdHR()}
+function cdTick(){if($('p2c').className=='hide'||CUR!=2)return;$('cdt').textContent=fmt(cdEl());$('cdt').style.color=CTM.s?'var(--acc)':'';var g=CTM.s?'⏸ עצור':(CTM.a?'▶ המשך':'▶ התחלה');if($('cdgo').getAttribute('data-t')!==g){$('cdgo').setAttribute('data-t',g);$('cdgo').textContent=g}cdHR()}
 setInterval(cdTick,1000);
-setInterval(function(){if(CT.s&&WSt.on&&WSt.hr>30&&WSt.hr<230){CHR.push(WSt.hr);if(CHR.length>4000)CHR=CHR.slice(-4000);cdSv()}},5000);
+setInterval(function(){if(CTM.s&&WSt.on&&WSt.hr>30&&WSt.hr<230){CHR.push(WSt.hr);if(CHR.length>4000)CHR=CHR.slice(-4000);cdSv()}},5000);
 function cdDay(d){var t=new Date(),y=new Date();y.setDate(t.getDate()-1);return d==ds(t)?'היום':d==ds(y)?'אתמול':fd(d)}
 function cdMS(x){var m=Math.floor(x),s=Math.round((x-m)*60);if(s==60){m++;s=0}return m+':'+pad(s)}
 function cdRH(){var s=wkStart(),W=CDL.filter(function(r){return r.d>=s}),mn=W.reduce(function(a,r){return a+r.m},0),kc=W.reduce(function(a,r){return a+(r.c||0)},0);
@@ -2152,10 +2152,10 @@ $('cda').addEventListener('click',function(e){var b=e.target.closest('button');i
 $('cdm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;CDM=b.getAttribute('data-v');cdMode()});
 $('cfe').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;CDE=+b.getAttribute('data-v');[].forEach.call($('cfe').children,function(x){x.className=x==b?'on':''});cdEst()});
 ['cfm','cfh'].forEach(function(i){$(i).addEventListener('input',cdEst)});
-$('cdgo').addEventListener('click',function(){if(CT.s){CT.a=(CT.a||0)+Date.now()-CT.s;CT.s=0}else CT.s=Date.now();cdSv();cdTick()});
-$('cdrs').addEventListener('click',function(){if(cdEl()<1000)return;askDel('לאפס את טיימר הקרדיו?',function(){return JSON.stringify({t:CT,h:CHR})},function(){CT={s:0,a:0};CHR=[];cdSv();cdTick()},function(sn){var o=JSON.parse(sn);CT=o.t;CHR=o.h;cdSv();cdTick()},'כן, אפס')});
+$('cdgo').addEventListener('click',function(){if(CTM.s){CTM.a=(CTM.a||0)+Date.now()-CTM.s;CTM.s=0}else CTM.s=Date.now();cdSv();cdTick()});
+$('cdrs').addEventListener('click',function(){if(cdEl()<1000)return;askDel('לאפס את טיימר הקרדיו?',function(){return JSON.stringify({t:CTM,h:CHR})},function(){CTM={s:0,a:0};CHR=[];cdSv();cdTick()},function(sn){var o=JSON.parse(sn);CTM=o.t;CHR=o.h;cdSv();cdTick()},'כן, אפס')});
 $('cdst').addEventListener('click',function(){var ms=cdEl();if(ms<60000){toast('צריך לפחות דקה של פעילות');return}
- if(CT.s){CT.a=(CT.a||0)+Date.now()-CT.s;CT.s=0;cdSv()}
+ if(CTM.s){CTM.a=(CTM.a||0)+Date.now()-CTM.s;CTM.s=0;cdSv()}
  $('cfm').value=Math.max(1,Math.round(ms/60000));$('cfd').value=ds(new Date());
  if(CHR.length>5){$('cfh').value=Math.round(CHR.reduce(function(a,x){return a+x},0)/CHR.length);$('cfx').value=Math.max.apply(0,CHR)}
  CDW=1;CDM='m';cdMode();cdEst();toast('הנתונים הועברו לטופס. אפשר להוסיף מרחק ולשמור')});
@@ -2165,7 +2165,7 @@ $('cfs').addEventListener('click',function(){var m=parseFloat($('cfm').value);if
  if(u&&k>0)r.k=Math.round(k*100)/100;if(a=='incl'){var i=parseFloat($('cfi').value);if(i>0)r.i=i}
  if(h>30&&h<230){r.h={a:h};if(x>=h&&x<240)r.h.m=x}
  var n=$('cfn').value.trim();if(n)r.n=n.slice(0,80);r.c=cdKc(a,r.m,r.h&&r.h.a,CDE).c;
- if(CDW){r.w=1;CT={s:0,a:0};CHR=[];cdSv();CDW=0}
+ if(CDW){r.w=1;CTM={s:0,a:0};CHR=[];cdSv();CDW=0}
  CDL.push(r);sv('cdl',CDL);['cfm','cfk','cfi','cfh','cfx','cfn'].forEach(function(i){$(i).value=''});cdEst();toast('הפעילות נשמרה ✓');cdRH()});
 $('cdhs').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var id=+b.getAttribute('data-del');
  askDel('למחוק את הפעילות?',function(){return JSON.stringify(CDL)},function(){CDL=CDL.filter(function(r){return r.id!=id});sv('cdl',CDL);cdRH()},function(sn){CDL=JSON.parse(sn);sv('cdl',CDL);cdRH()},'כן, מחק')});
