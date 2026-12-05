@@ -1917,11 +1917,20 @@ function injWarn(){var el=$('injw');if(!el)return;var s=injSaved(),now=Object.ke
 injWarn();
 BK.push('inj','wgo');
 
+/* ===== לוגו: הפטל ממלא את ה-O בכניסה וחוזר לגודלו אחרי שנייה וחצי ===== */
+function logoPop(){var h=document.documentElement;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+ function go(){if(h.classList.contains('ld')||h.classList.contains('lk'))return false;
+  var g=document.querySelector('.top svg g[transform^="translate(105 98)"]');if(!g)return true;
+  var A=.66,B=.95,t0=0;function set(s){g.setAttribute('transform','translate(105 98) scale('+s.toFixed(4)+') translate(-90 -104)')}
+  function ob(x){var c=1.70158;x-=1;return x*x*((c+1)*x+c)+1}function io(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function f(t){if(!t0)t0=t;var d=t-t0;if(d<450)set(A+(B-A)*ob(d/450));else if(d<1500)set(B);else if(d<1950)set(B-(B-A)*io((d-1500)/450));else{set(A);return}requestAnimationFrame(f)}
+  setTimeout(function(){requestAnimationFrame(f)},250);return true}
+ if(go())return;var mo=new MutationObserver(function(){if(go())mo.disconnect()});mo.observe(h,{attributes:true,attributeFilter:['class']})}
 $('tonut').addEventListener('click',function(){tab(1)});
 if(!ls('prof',null))tab(5);
 (function(){var h=document.documentElement,r=null;try{r=JSON.parse(sessionStorage.getItem('lsw'));sessionStorage.removeItem('lsw')}catch(e){}
  if(r){try{if(r.t>=1&&r.t<=6)tab(r.t);if(r.s)setOpen();window.scrollTo(0,r.y||0);if(r.s&&r.sy)$('sb').scrollTop=r.sy}catch(e){}}
- var done=false;function show(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.add('rv');h.classList.remove('ld');setTimeout(function(){h.classList.remove('rv')},900)})})}
+ var done=false;function show(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.add('rv');h.classList.remove('ld');setTimeout(function(){h.classList.remove('rv')},900);if(!r)logoPop()})})}
  try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(show,r?260:60)});else setTimeout(show,300)}catch(e){setTimeout(show,300)}
  setTimeout(show,1400)})();
 
