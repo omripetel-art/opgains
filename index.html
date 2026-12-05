@@ -230,6 +230,7 @@ html[lang=en] .nav button,html[lang=ar] .nav button{font-size:11px}
 .card.fo>:not(.sh){display:none!important}.card.fo>.sh{margin-bottom:0}
 .warn>.sh.wh{margin-bottom:6px}.card.warn.fo{padding-top:12px;padding-bottom:12px}
 .hdr{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ilc{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--mute);white-space:nowrap;padding-inline-end:4px}.ilc b{font:800 15px "Space Grotesk","Heebo",sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.minis .mi span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:nowrap;margin-bottom:4px}.minis .mi span i{font-style:normal;white-space:nowrap}.minis .mn{font-weight:700}.minis .mv{text-align:start;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}
 </style>
 <style>
 #rtb{position:fixed;inset-inline:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35);overflow:hidden}
@@ -783,7 +784,7 @@ function dg(f){return goal=='bulk'&&f[8]!='c'?r1(f[6]*1.3):f[6]}
 function tot(a){var t={k:0,p:0,c:0,f:0};a.forEach(function(it){var f=F[it.i],x=(+it.g||0)/100;t.k+=f[2]*x;t.p+=f[3]*x;t.c+=f[4]*x;t.f+=f[5]*x});return t}
 function r1(x){return Math.round(x*10)/10}
 function chips(f,x){return'<span class="ch k">'+Math.round(f[2]*x)+' קלוריות</span><span class="ch p">חלבון '+r1(f[3]*x)+'</span><span class="ch c">פחמימה '+r1(f[4]*x)+'</span><span class="ch f">שומן '+r1(f[5]*x)+'</span>'}
-function mini(n,v,g,c){var pc=g?Math.min(100,v/g*100):0;return'<div class="mi"><span>'+n+' '+r1(v)+'/'+g+'</span><div class="bar" style="--c:'+c+'"><i style="width:'+pc+'%"></i></div></div>'}
+function mini(n,v,g,c){var pc=g?Math.min(100,v/g*100):0;return'<div class="mi"><span><i class="mn">'+n+'</i><i class="mv" dir="ltr">'+Math.round(v)+'/'+Math.round(g)+'</i></span><div class="bar" style="--c:'+c+'"><i style="width:'+pc+'%"></i></div></div>'}
 function sumHtml(){
  if(!T)return'';
  var t=tot(M.b.concat(M.l,M.d)),left=T.kcal-t.k,pc=Math.min(100,t.k/T.kcal*100);
