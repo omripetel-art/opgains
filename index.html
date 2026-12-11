@@ -5,7 +5,7 @@
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612110026">
+<meta name="opv" content="202612111721">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -571,7 +571,7 @@ document.addEventListener('click',function(e){var h=e.target.closest('.card[data
  tk()})();
 /* ===== עדכונים: בודק אם יצאה גרסה חדשה בכל כניסה וחזרה לאפליקציה ===== */
 var OPV=(document.querySelector('meta[name=opv]')||{}).content||'',OPWN=[["⭕", "במסך היום: עיגול עם 3 טבעות שמראה כמה אכלת חלבון, פחמימות ושומן"]],upNew='',upBusy=0,upLater='';
-(function(){try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
+(function(){try{var q=location.search,m=q.match(/[?&]src=([a-z0-9_-]{1,20})/i);if(m&&!localStorage.getItem('src'))localStorage.setItem('src',m[1].toLowerCase());if(/[?&](v|src)=/.test(q))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 function upOn(){return /github\.io$/.test(location.hostname)||window.UPTEST}
 function upBlocked(){var h=document.documentElement;if(h.classList.contains('lk'))return true;return['nmo','hd','cpk','gyk'].some(function(i){var e=$(i);return e&&e.className.indexOf('hide')<0})}
 function upModal(html){$('upkc').innerHTML=html;$('upk').className='';document.body.style.overflow='hidden';var b=$('upkc').querySelector('.pri');if(b)b.focus()}
@@ -2337,13 +2337,15 @@ function firIn(u){if(window.CVM||RECL)return;try{var cu0=FIR.auth.currentUser;if
 function firSum(){var w=ls('wlog',[]).filter(function(x){return x&&x.ex}),t=ls('wt',[]),p=ls('prof',null)||{},wk=Date.now()-7*864e5,n7=0;
  w.forEach(function(x){if(x.id>wk)n7++});
  return{nw:w.length,n7:n7,ld:w.length?w[w.length-1].d:'',lw:t.length?t[t.length-1].w:null,sx:p.s||''}}
-function firProf(){if(window.CVM||!FIRU||!FIR)return;var u=FIRU;
- try{FIR.fs.setDoc(FIR.fs.doc(FIR.db,'profiles',u.uid),{n:String(NM||u.displayName||'').slice(0,60),e:unOf(u.email)?'':(u.email||''),un:unOf(u.email),t:unOf(u.email)?'u':'g',seen:Date.now(),s:firSum()}).catch(function(){})}catch(e){}}
+function firProf(){if(window.CVM||!FIRU||!FIR)return;var u=FIRU,o={n:String(NM||u.displayName||'').slice(0,60),e:unOf(u.email)?'':(u.email||''),un:unOf(u.email),t:unOf(u.email)?'u':'g',seen:Date.now(),s:firSum()},sr='';try{sr=localStorage.getItem('src')||''}catch(e){}if(sr)o.src=sr.slice(0,20);
+ try{FIR.fs.setDoc(FIR.fs.doc(FIR.db,'profiles',u.uid),o,{merge:true}).catch(function(){})}catch(e){}}
+function srcLb(s){return s=='ig'?'📸 אינסטגרם':s=='tt'?'🎵 טיקטוק':s?'🔗 '+s:''}
+function admSrcHtml(l){var c={ig:0,tt:0},o=0,x=0;l.forEach(function(p){if(p.src=='ig'||p.src=='tt')c[p.src]++;else if(p.src)x++;else o++});return'<div class="note" style="margin-top:10px;font-weight:700">מאיפה הגיעו</div><div class="stats"><div><b>📸 '+c.ig+'</b>אינסטגרם</div><div><b>🎵 '+c.tt+'</b>טיקטוק</div><div><b>'+(o+x)+'</b>ישיר / אחר</div></div>'}
 async function firSignIn(){
  try{await FIR.au.signInWithPopup(FIR.auth,gProv())}
  catch(e){var c=(e&&e.code)||'';if(c!='auth/popup-closed-by-user'&&c!='auth/cancelled-popup-request')toast('ההתחברות נכשלה')}}
 function gProv(){var p=new FIR.au.GoogleAuthProvider();try{p.setCustomParameters({prompt:'select_account'})}catch(e){}return p}
-function acSwitch(uid){var keep={lang:1,opv_seen:1,wnseen:1,upasked:1,un:1,gacc:1,accKeep:1,acc:1,cfb:1},o={};try{Object.keys(localStorage).forEach(function(k){if(keep[k])o[k]=localStorage.getItem(k)});localStorage.clear();Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k])});localStorage.setItem('bkuid',uid);sessionStorage.clear()}catch(e){}
+function acSwitch(uid){var keep={src:1,lang:1,opv_seen:1,wnseen:1,upasked:1,un:1,gacc:1,accKeep:1,acc:1,cfb:1},o={};try{Object.keys(localStorage).forEach(function(k){if(keep[k])o[k]=localStorage.getItem(k)});localStorage.clear();Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k])});localStorage.setItem('bkuid',uid);sessionStorage.clear()}catch(e){}
  toast('🔄 '+gx('נכנסת לחשבון אחר, טוען את הנתונים שלו…'));setTimeout(function(){try{location.reload()}catch(e){}},700)}
 function firOut(){try{FIR.au.signOut(FIR.auth).then(function(){toast('ההתנתקות בוצעה. הנתונים נשארים במכשיר הזה')})}catch(e){}}
 function firAdmin(){return !!(FIRU&&FIRU.email==FIRADM&&FIRU.emailVerified)}
@@ -2367,12 +2369,13 @@ function admRender(){var h='',A=AD;
  else if(A.m=='list'){var wk=Date.now()-7*864e5,act=A.l.filter(function(p){return p.seen>wk}).length;
   var now=Date.now(),onl=A.l.filter(function(p){return p.seen>now-180000}).length,nu=A.l.filter(function(p){return p.t=='u'}).length,nb=Object.keys(A.ban||{}).filter(function(k){return A.ban[k]==1}).length;
   h='<div class="stats"><div><b>'+A.l.length+'</b>משתמשים</div><div><b>🟢 '+onl+'</b>מחוברים עכשיו</div><div><b>'+act+'</b>פעילים השבוע</div></div><div class="stats" style="margin-top:8px"><div><b>'+(A.l.length-nu)+'</b>עם Google</div><div><b>'+nu+'</b>שם משתמש</div><div><b>'+nb+'</b>חסומים</div></div>';
+  h+=admSrcHtml(A.l);
   h+=chAdmList();
   h+=admBlHtml();
   if(!A.l.length)h+='<div class="note">אין לקוחות עדיין</div>';
   else h+='<input id="adq" type="search" placeholder="🔍 חיפוש מתאמן לפי שם או מייל" style="margin-top:10px" value="'+escH(A.q||'')+'"><div id="adqn" class="note hide">לא נמצא מתאמן בשם הזה</div>';
   A.l.forEach(function(p){var s=p.s||{};
-   h+='<button class="sec" data-q="'+escH(((p.n||'')+' '+(p.e||'')+' '+(p.un||'')).toLowerCase())+'" data-u="'+escH(p.id)+'" style="width:100%;text-align:start;margin-top:8px">'+(p.seen>Date.now()-180000?'🟢 ':'')+((A.ban||{})[p.id]?'🚫 ':'')+'<b>'+escH(p.n||p.un||p.e||'')+'</b>'+(p.t=='u'?' <span class="cm" dir="ltr">👤 '+escH(p.un||'')+'</span>':'')+'<br><span class="cm">'+(+s.nw||0)+' אימונים · '+(+s.n7||0)+' בשבוע האחרון'+(s.lw?' · '+escH(s.lw)+' ק״ג':'')+'</span></button>'})}
+   h+='<button class="sec" data-q="'+escH(((p.n||'')+' '+(p.e||'')+' '+(p.un||'')).toLowerCase())+'" data-u="'+escH(p.id)+'" style="width:100%;text-align:start;margin-top:8px">'+(p.seen>Date.now()-180000?'🟢 ':'')+((A.ban||{})[p.id]?'🚫 ':'')+'<b>'+escH(p.n||p.un||p.e||'')+'</b>'+(p.t=='u'?' <span class="cm" dir="ltr">👤 '+escH(p.un||'')+'</span>':'')+(p.src?' <span class="cm">'+escH(srcLb(p.src))+'</span>':'')+'<br><span class="cm">'+(+s.nw||0)+' אימונים · '+(+s.n7||0)+' בשבוע האחרון'+(s.lw?' · '+escH(s.lw)+' ק״ג':'')+'</span></button>'})}
  else{var d=A.d||{},p=A.u,pf=d.prof||{},wl=(d.wlog||[]).filter(function(w){return w&&w.ex}),wt=d.wt||[];
   h='<button class="sec" style="width:100%;margin-bottom:8px" data-ad="back">↩ חזרה לרשימה</button><button class="pri" style="width:100%;margin-bottom:8px" data-ad="cv">👁️ כניסה למסך של '+escH(p.n||p.e||'')+'</button>'+'<button class="sec" style="width:100%;margin-bottom:8px" data-chat="'+escH(p.id)+'">💬 צ׳אט עם '+escH(p.n||p.e||'')+'</button>'+'<div class="mot"><b>'+escH(p.n||'')+'</b> <span dir="ltr">'+escH(p.t=='u'?'👤 '+(p.un||''):(p.e||''))+'</span><br>'+(p.seen>Date.now()-180000?'🟢 מחובר עכשיו':'נראה לאחרונה: '+fdt(p.seen||0))+((AD.ban||{})[p.id]?'<br>🚫 חסום':'')+'</div>'+(p.t=='u'?'<div class="note" style="margin:0 0 8px">נרשם עם שם משתמש, בלי מייל. אפשר לדבר איתו רק בצ׳אט באפליקציה.</div>':'')+'<div style="display:flex;gap:8px;margin-bottom:8px"><button class="sec" style="flex:1" data-ad="ban">'+((AD.ban||{})[p.id]?'✅ ביטול חסימה':'🚫 חסימה')+'</button><button class="sec dgr2" style="flex:1" data-ad="del">'+(AD.delArm==p.id?'⚠️ לחץ שוב למחיקה סופית':'🗑️ מחיקת משתמש')+'</button></div>';
   if(!wl.length&&!wt.length&&!pf.w)h+='<div class="note">עדיין אין נתונים</div>';
@@ -3362,7 +3365,7 @@ async function mdGo(){var u=FIRU,nm=mdName();if(!u||MDB)return;if(($('mdn').valu
   await f.deleteDoc(f.doc(db,'profiles',id));
   await FIR.au.deleteUser(u)}
  catch(e){RECL=0;MDB=0;b.disabled=false;b.textContent='🗑️ מחק את החשבון לצמיתות';er.textContent=((e&&e.code)=='auth/requires-recent-login')?'צריך להתחבר מחדש ואז לנסות שוב':'המחיקה נכשלה. בדוק את האינטרנט ונסה שוב';return}
- var keep={lang:1,opv_seen:1,wnseen:1,upasked:1,un:1,cfb:1},o={};try{Object.keys(localStorage).forEach(function(k){if(keep[k])o[k]=localStorage.getItem(k)});localStorage.clear();Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k])});sessionStorage.clear()}catch(_){}
+ var keep={src:1,lang:1,opv_seen:1,wnseen:1,upasked:1,un:1,cfb:1},o={};try{Object.keys(localStorage).forEach(function(k){if(keep[k])o[k]=localStorage.getItem(k)});localStorage.clear();Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k])});sessionStorage.clear()}catch(_){}
  try{if(DB)DB.close();indexedDB.deleteDatabase('coachph')}catch(_){}
  closeSheet();toast('🗑️ החשבון נמחק');setTimeout(function(){try{location.reload()}catch(_){}},1200)}
 function fbUI(){[].forEach.call(document.querySelectorAll('.fbcard'),function(e){e.innerHTML=fbInner()})}
