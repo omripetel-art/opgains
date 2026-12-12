@@ -5,7 +5,7 @@
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612121607">
+<meta name="opv" content="202612121624">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -2111,21 +2111,26 @@ function hasData(){return['prof','wlog','wt','meals','plan','ms','tpl'].some(fun
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej({code:'timeout'})},ms||12000)})])}
 function bkSet(st,err){BKS.st=st;BKS.err=err||'';try{if(CUR==8)renderToday()}catch(_){}var b=$('bkb');if(b)b.textContent='☁️ גיבוי'+(st=='err'?' ⚠️':st=='ok'?' ✓':'');if(sheetOpen()&&SHF==bkRender)bkRender()}
 setTimeout(function(){try{if(window.CVM)return;localStorage.removeItem('cv_stash');if(!ls('cfbk1',0)){bkDirty('cf');bkDirty('cfb');sv('cfbk1',1)}}catch(e){}},2500);
-function bkDirty(k){if(!BKD||BK.indexOf(k)<0)return;BKD[k]=1;if(!BKdb||BKS.hold)return;clearTimeout(BKT);BKT=setTimeout(bkUp,6000);if(BKS.st!='err')BKS.st='pending'}
-async function bkUp(){if(window.CVM)return;
- if(BKB||!BKdb||BKS.hold)return;var keys=Object.keys(BKD);if(!keys.length)return;BKB=true;bkSet('syncing');
+var BKDL=120000;function bkSaveD(){try{localStorage.setItem('bkdirty',JSON.stringify(Object.keys(BKD)))}catch(e){}}
+function bkHash(t){var h=5381,i=t.length;while(i)h=(h*33)^t.charCodeAt(--i);return(h>>>0).toString(36)+':'+t.length}
+function bkDirty(k){if(!BKD||BK.indexOf(k)<0)return;var nw=!BKD[k];BKD[k]=1;if(nw)bkSaveD();if(!BKdb||BKS.hold)return;if(!BKT)BKT=setTimeout(bkUp,BKDL);if(BKS.st!='err')BKS.st='pending'}
+function bkFlush(){if(BKdb&&!BKS.hold&&!BKB&&Object.keys(BKD).length){clearTimeout(BKT);BKT=null;bkUp()}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState=='hidden')bkFlush()});window.addEventListener('pagehide',bkFlush);
+async function bkUp(){BKT=null;if(window.CVM)return;
+ if(BKB||!BKdb||BKS.hold)return;var keys=Object.keys(BKD);if(!keys.length)return;BKB=true;bkSet('syncing');var BH={},wr=0;try{BH=JSON.parse(localStorage.getItem('bkh'))||{}}catch(e){}
  try{var col=BKdb.collection('data/users/'+BKuid);
   for(var i=0;i<keys.length;i++){var k=keys[i],raw=localStorage.getItem(k),j;
-   if(raw==null){for(j=0;j<(BKM[k]||0);j++)await tmo(col.doc('bk_'+k+'_'+j).delete());delete BKM[k];delete BKD[k];continue}
-   var n=Math.max(1,Math.ceil(raw.length/CH));
-   for(j=0;j<n;j++)await tmo(col.doc('bk_'+k+'_'+j).set({s:raw.slice(j*CH,(j+1)*CH)}));
+   if(raw==null){for(j=0;j<(BKM[k]||0);j++)await tmo(col.doc('bk_'+k+'_'+j).delete());if(BKM[k])wr++;delete BKM[k];delete BKD[k];delete BH[k];continue}
+   var n=Math.max(1,Math.ceil(raw.length/CH)),hh=bkHash(raw);if(BH[k]===hh&&BKM[k]===n){delete BKD[k];continue}wr++;
+   for(j=0;j<n;j++)await tmo(col.doc('bk_'+k+'_'+j).set({s:raw.slice(j*CH,(j+1)*CH)}));BH[k]=hh;
    for(j=n;j<(BKM[k]||0);j++)await tmo(col.doc('bk_'+k+'_'+j).delete());
    BKM[k]=n;if(localStorage.getItem(k)===raw)delete BKD[k]}
-  var ts=Date.now();await tmo(col.doc('bk_meta').set({v:1,ts:ts,keys:BKM}));
+  try{localStorage.setItem('bkh',JSON.stringify(BH))}catch(e){}bkSaveD();
+  if(wr){var ts=Date.now();await tmo(col.doc('bk_meta').set({v:1,ts:ts,keys:BKM}));
   try{localStorage.setItem('bkts',String(ts))}catch(e){}
-  BKS.ts=ts;BKS.cloudTs=ts;bkSet('ok');try{firProf()}catch(e){}}
+  BKS.ts=ts;BKS.cloudTs=ts}bkSet('ok');try{if(Date.now()-(+localStorage.getItem('fpts')||0)>20*60000)firProf()}catch(e){}}
  catch(e){bkSet('err',(e&&e.code)||'error')}
- BKB=false;if(BKS.st=='ok'&&Object.keys(BKD).length){clearTimeout(BKT);BKT=setTimeout(bkUp,6000)}}
+ BKB=false;if(BKS.st=='ok'&&Object.keys(BKD).length){clearTimeout(BKT);BKT=setTimeout(bkUp,BKDL)}}
 function bkAll(){BK.forEach(function(k){try{if(localStorage.getItem(k)!=null)BKD[k]=1}catch(e){}})}
 async function bkInit(){
  try{if(typeof claude=='undefined'){firInit();return}
@@ -2134,6 +2139,7 @@ async function bkInit(){
   await bkStart(db,uid)}
  catch(e){bkSet('err',(e&&e.code)||'error')}}
 async function bkStart(db,uid){if(window.CVM){bkSet('na');return}
+ try{(JSON.parse(localStorage.getItem('bkdirty'))||[]).forEach(function(k){if(BK.indexOf(k)>=0)BKD[k]=1})}catch(e){}
  try{BKdb=db;BKuid=uid;var col=db.collection('data/users/'+uid),m=await tmo(col.doc('bk_meta').get()),loc=+localStorage.getItem('bkts')||0;
   if(localStorage.getItem('bkpush')=='1'){localStorage.removeItem('bkpush');BKM=m.exists&&m.data().keys||{};bkAll();bkUp();return}
   if(!m.exists){BKM={};if(hasData()){bkAll();bkUp()}else bkSet('ok');return}
@@ -2147,7 +2153,7 @@ async function bkRestore(){
   var d=m.data(),ks=Object.keys(d.keys||{}).filter(function(k){return BK.indexOf(k)>=0}),out={};
   for(var i=0;i<ks.length;i++){var k=ks[i],s='';for(var j=0;j<d.keys[k];j++){var c=await tmo(col.doc('bk_'+k+'_'+j).get());if(!c.exists)throw{code:'missing'};s+=c.data().s}JSON.parse(s);out[k]=s}
   BK.forEach(function(k){if(out[k]!=null)localStorage.setItem(k,out[k]);else if(k!='cf'&&k!='cfb')localStorage.removeItem(k)});
-  localStorage.setItem('bkts',String(d.ts));BKS.hold=false;BKD={};clearTimeout(BKT);
+  localStorage.setItem('bkts',String(d.ts));localStorage.removeItem('bkh');localStorage.removeItem('bkdirty');BKS.hold=false;BKD={};clearTimeout(BKT);
   toast('שוחזר ✓ טוען מחדש');setTimeout(function(){try{location.reload()}catch(e){}},900);setTimeout(function(){toast('סגור ופתח את האפליקציה מחדש')},3500)}
  catch(e){bkSet('err',(e&&e.code)||'error')}}
 function phAll(cb){if(!DB)return cb({});var o={};try{var rq=DB.transaction('ph').objectStore('ph').openCursor();rq.onsuccess=function(){var c=rq.result;if(c){o[c.key]=c.value;c.continue()}else cb(o)};rq.onerror=function(){cb(o)}}catch(e){cb(o)}}
@@ -2309,8 +2315,8 @@ var FIRC={apiKey:"AIzaSyABrhL8mSDAzQUjSVYiZQTvoXJdz511LE0",authDomain:"opgains-a
 function stand(){return typeof claude=='undefined'}
 var UND='@users.opgains-aecc0.firebaseapp.com',BANNED=0;
 function unOf(e){e=String(e||'');return e.slice(-UND.length)==UND?e.slice(0,-UND.length):''}
-function firSeen(){if(window.CVM||!FIRU||!FIR||BANNED)return;var t=Date.now();if(t-(firSeen.t||0)<60000)return;firSeen.t=t;try{FIR.fs.setDoc(FIR.fs.doc(FIR.db,'profiles',FIRU.uid),{seen:t},{merge:true}).catch(function(){})}catch(e){}}
-setInterval(function(){if(document.visibilityState=='visible')firSeen()},90000);
+function firSeen(){if(window.CVM||!FIRU||!FIR||BANNED)return;var t=Date.now();if(t-(firSeen.t||0)<9*60000||t-(+localStorage.getItem('fpts')||0)<9*60000)return;firSeen.t=t;try{FIR.fs.setDoc(FIR.fs.doc(FIR.db,'profiles',FIRU.uid),{seen:t},{merge:true}).catch(function(){})}catch(e){}}
+setInterval(function(){if(document.visibilityState=='visible')firSeen()},10*60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible')firSeen()});
 var BANL=null;function banHit(d){if(!d||!d.exists())return;try{var cu1=FIR.auth.currentUser;if(!cu1||cu1.uid!=BANU)return}catch(_){}var x=d.data()||{};if(x.del)delOut();else banOut()}
 var BANU='';function banChk(u){BANU=u.uid;try{if(BANL){BANL();BANL=null}var f=FIR.fs,r=f.doc(FIR.db,'bans',u.uid);if(f.onSnapshot)BANL=f.onSnapshot(r,banHit,function(){});else f.getDoc(r).then(banHit).catch(function(){})}catch(e){}}
@@ -2386,7 +2392,7 @@ function rfClaim(u,o){var r='',at=0;try{r=localStorage.getItem('ref')||'';at=+lo
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rf]');if(!b)return;var l=rfLink();if(!l)return;
  var cp=function(){try{navigator.clipboard.writeText(l).then(function(){toast('📋 '+gx('הקישור הועתק'))},function(){prompt('',l)})}catch(_){prompt('',l)}};
  if(b.getAttribute('data-rf')=='sh'&&navigator.share){navigator.share({title:'OP Gains',text:gx('אני משתמש ב-OP Gains לאוכל, אימונים והתקדמות. הצטרף דרך הקישור שלי 💪'),url:l}).catch(function(){})}else cp()});
-function firProf(){if(window.CVM||!FIRU||!FIR)return;var u=FIRU,o={n:String(NM||u.displayName||'').slice(0,60),e:unOf(u.email)?'':(u.email||''),un:unOf(u.email),t:unOf(u.email)?'u':'g',seen:Date.now(),s:firSum()},sr='';try{sr=localStorage.getItem('src')||''}catch(e){}if(sr)o.src=sr.slice(0,20);try{rfClaim(u,o)}catch(e){}
+function firProf(){if(window.CVM||!FIRU||!FIR)return;try{localStorage.setItem('fpts',String(Date.now()))}catch(e){}var u=FIRU,o={n:String(NM||u.displayName||'').slice(0,60),e:unOf(u.email)?'':(u.email||''),un:unOf(u.email),t:unOf(u.email)?'u':'g',seen:Date.now(),s:firSum()},sr='';try{sr=localStorage.getItem('src')||''}catch(e){}if(sr)o.src=sr.slice(0,20);try{rfClaim(u,o)}catch(e){}
  try{FIR.fs.setDoc(FIR.fs.doc(FIR.db,'profiles',u.uid),o,{merge:true}).catch(function(){})}catch(e){}}
 function srcLb(s){return s=='ref'?'🎁 חבר הזמין':s=='ig'?'📸 אינסטגרם':s=='tt'?'🎵 טיקטוק':s?'🔗 '+s:''}
 function admSrcHtml(l){var c={ig:0,tt:0},o=0,x=0,fr=0;l.forEach(function(p){if(p.ref)fr++;else if(p.src=='ig'||p.src=='tt')c[p.src]++;else if(p.src&&p.src!='ref')x++;else o++});return'<div class="note" style="margin-top:10px;font-weight:700">מאיפה הגיעו</div><div class="stats"><div><b>📸 '+c.ig+'</b>אינסטגרם</div><div><b>🎵 '+c.tt+'</b>טיקטוק</div><div><b>🎁 '+fr+'</b>חבר הזמין</div><div><b>'+(o+x)+'</b>ישיר / אחר</div></div>'+admRfTop(l)}
@@ -2418,7 +2424,7 @@ function admRender(){var h='',A=AD;
  if(A.m=='load')h='<div class="note">טוען…</div>';
  else if(A.m=='err')h='<div class="note">הטעינה נכשלה ('+escH(A.e)+')</div><button class="sec" style="width:100%;margin-top:8px" data-ad="back">↩ חזרה לרשימה</button>';
  else if(A.m=='list'){var wk=Date.now()-7*864e5,act=A.l.filter(function(p){return p.seen>wk}).length;
-  var now=Date.now(),onl=A.l.filter(function(p){return p.seen>now-180000}).length,nu=A.l.filter(function(p){return p.t=='u'}).length,nb=Object.keys(A.ban||{}).filter(function(k){return A.ban[k]==1}).length;
+  var now=Date.now(),onl=A.l.filter(function(p){return p.seen>now-720000}).length,nu=A.l.filter(function(p){return p.t=='u'}).length,nb=Object.keys(A.ban||{}).filter(function(k){return A.ban[k]==1}).length;
   h='<div class="stats"><div><b>'+A.l.length+'</b>משתמשים</div><div><b>🟢 '+onl+'</b>מחוברים עכשיו</div><div><b>'+act+'</b>פעילים השבוע</div></div><div class="stats" style="margin-top:8px"><div><b>'+(A.l.length-nu)+'</b>עם Google</div><div><b>'+nu+'</b>שם משתמש</div><div><b>'+nb+'</b>חסומים</div></div>';
   h+=admSrcHtml(A.l);
   h+=chAdmList();
@@ -2426,9 +2432,9 @@ function admRender(){var h='',A=AD;
   if(!A.l.length)h+='<div class="note">אין לקוחות עדיין</div>';
   else h+='<input id="adq" type="search" placeholder="🔍 חיפוש מתאמן לפי שם או מייל" style="margin-top:10px" value="'+escH(A.q||'')+'"><div id="adqn" class="note hide">לא נמצא מתאמן בשם הזה</div>';
   A.l.forEach(function(p){var s=p.s||{};
-   h+='<button class="sec" data-q="'+escH(((p.n||'')+' '+(p.e||'')+' '+(p.un||'')).toLowerCase())+'" data-u="'+escH(p.id)+'" style="width:100%;text-align:start;margin-top:8px">'+(p.seen>Date.now()-180000?'🟢 ':'')+((A.ban||{})[p.id]?'🚫 ':'')+'<b>'+escH(p.n||p.un||p.e||'')+'</b>'+(p.t=='u'?' <span class="cm" dir="ltr">👤 '+escH(p.un||'')+'</span>':'')+(p.ref?' <span class="cm">🎁 הוזמן ע״י '+escH(admNm(p.ref))+'</span>':p.src?' <span class="cm">'+escH(srcLb(p.src))+'</span>':'')+(p.rc?' <span class="cm">👥 הזמין '+(+p.rc)+(p.rc>=5?' 💸':p.rc>=3?' 🏅':'')+'</span>':'')+'<br><span class="cm">'+(+s.nw||0)+' אימונים · '+(+s.n7||0)+' בשבוע האחרון'+(s.lw?' · '+escH(s.lw)+' ק״ג':'')+'</span></button>'})}
+   h+='<button class="sec" data-q="'+escH(((p.n||'')+' '+(p.e||'')+' '+(p.un||'')).toLowerCase())+'" data-u="'+escH(p.id)+'" style="width:100%;text-align:start;margin-top:8px">'+(p.seen>Date.now()-720000?'🟢 ':'')+((A.ban||{})[p.id]?'🚫 ':'')+'<b>'+escH(p.n||p.un||p.e||'')+'</b>'+(p.t=='u'?' <span class="cm" dir="ltr">👤 '+escH(p.un||'')+'</span>':'')+(p.ref?' <span class="cm">🎁 הוזמן ע״י '+escH(admNm(p.ref))+'</span>':p.src?' <span class="cm">'+escH(srcLb(p.src))+'</span>':'')+(p.rc?' <span class="cm">👥 הזמין '+(+p.rc)+(p.rc>=5?' 💸':p.rc>=3?' 🏅':'')+'</span>':'')+'<br><span class="cm">'+(+s.nw||0)+' אימונים · '+(+s.n7||0)+' בשבוע האחרון'+(s.lw?' · '+escH(s.lw)+' ק״ג':'')+'</span></button>'})}
  else{var d=A.d||{},p=A.u,pf=d.prof||{},wl=(d.wlog||[]).filter(function(w){return w&&w.ex}),wt=d.wt||[];
-  h='<button class="sec" style="width:100%;margin-bottom:8px" data-ad="back">↩ חזרה לרשימה</button><button class="pri" style="width:100%;margin-bottom:8px" data-ad="cv">👁️ כניסה למסך של '+escH(p.n||p.e||'')+'</button>'+'<button class="sec" style="width:100%;margin-bottom:8px" data-chat="'+escH(p.id)+'">💬 צ׳אט עם '+escH(p.n||p.e||'')+'</button>'+'<div class="mot"><b>'+escH(p.n||'')+'</b> <span dir="ltr">'+escH(p.t=='u'?'👤 '+(p.un||''):(p.e||''))+'</span><br>'+(p.seen>Date.now()-180000?'🟢 מחובר עכשיו':'נראה לאחרונה: '+fdt(p.seen||0))+((AD.ban||{})[p.id]?'<br>🚫 חסום':'')+'</div>'+(p.t=='u'?'<div class="note" style="margin:0 0 8px">נרשם עם שם משתמש, בלי מייל. אפשר לדבר איתו רק בצ׳אט באפליקציה.</div>':'')+'<div style="display:flex;gap:8px;margin-bottom:8px"><button class="sec" style="flex:1" data-ad="ban">'+((AD.ban||{})[p.id]?'✅ ביטול חסימה':'🚫 חסימה')+'</button><button class="sec dgr2" style="flex:1" data-ad="del">'+(AD.delArm==p.id?'⚠️ לחץ שוב למחיקה סופית':'🗑️ מחיקת משתמש')+'</button></div>';
+  h='<button class="sec" style="width:100%;margin-bottom:8px" data-ad="back">↩ חזרה לרשימה</button><button class="pri" style="width:100%;margin-bottom:8px" data-ad="cv">👁️ כניסה למסך של '+escH(p.n||p.e||'')+'</button>'+'<button class="sec" style="width:100%;margin-bottom:8px" data-chat="'+escH(p.id)+'">💬 צ׳אט עם '+escH(p.n||p.e||'')+'</button>'+'<div class="mot"><b>'+escH(p.n||'')+'</b> <span dir="ltr">'+escH(p.t=='u'?'👤 '+(p.un||''):(p.e||''))+'</span><br>'+(p.seen>Date.now()-720000?'🟢 מחובר עכשיו':'נראה לאחרונה: '+fdt(p.seen||0))+((AD.ban||{})[p.id]?'<br>🚫 חסום':'')+'</div>'+(p.t=='u'?'<div class="note" style="margin:0 0 8px">נרשם עם שם משתמש, בלי מייל. אפשר לדבר איתו רק בצ׳אט באפליקציה.</div>':'')+'<div style="display:flex;gap:8px;margin-bottom:8px"><button class="sec" style="flex:1" data-ad="ban">'+((AD.ban||{})[p.id]?'✅ ביטול חסימה':'🚫 חסימה')+'</button><button class="sec dgr2" style="flex:1" data-ad="del">'+(AD.delArm==p.id?'⚠️ לחץ שוב למחיקה סופית':'🗑️ מחיקת משתמש')+'</button></div>';
   if(!wl.length&&!wt.length&&!pf.w)h+='<div class="note">עדיין אין נתונים</div>';
   else{
    h+='<div class="note" style="margin:0 0 8px">'+(pf.s=='f'?'אישה':pf.s=='m'?'גבר':'')+(pf.a?' · גיל '+escH(pf.a):'')+(pf.h?' · גובה '+escH(pf.h)+' ס״מ':'')+(pf.w?' · משקל '+escH(pf.w)+' ק״ג':'')+(pf.g?' · יעד: '+(pf.g=='bulk'?'מסה':'חיטוב'):'')+'</div>';
