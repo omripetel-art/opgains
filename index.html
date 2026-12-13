@@ -5,7 +5,7 @@
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612121759">
+<meta name="opv" content="202612131814">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1680,7 +1680,7 @@ function vl(k){return'<a class="vid" target="_blank" rel="noopener" href="'+vlq(
 function dsr(k){if(calMode()&&CAL[k]){var t=E[k][2];return t=='t'?'4×15-30s':(t=='i'?'3×8-12':'3×5-8')}if(k=='plank')return'3×45s';if(E[k][2]=='k')return'20min';if(E[k][2]=='t')return'3×30s';var b=wgoal=='bulk',c=E[k][2]=='c';return'3×'+(c?(b?'6-8':'8-12'):(b?'10-12':'12-15'))}
 var EXL=ls('exl',{});setTimeout(function(){try{if(BK.indexOf('exl')<0)BK.push('exl')}catch(e){}},0);
 function exlSet(p){if(!p||!E[p.k])return;var r={ts:Date.now()};if(p.sets)r.sets=p.sets.map(function(q){var o={kg:parseFloat(q.kg)||0,rp:parseFloat(q.rp)||0};if(UNI(p.k)){o.kg2=parseFloat(lk2(q))||0;o.rp2=parseFloat(q.rp2)||0}return o});if(p.sr!=null)r.sr=p.sr;if(p.py=='u')r.py='u';EXL[p.k]=r;sv('exl',EXL)}
-function mkEx(k){var X=EXL[k],l=X&&X.sets?{sets:X.sets,py:X.py}:lastOf(k),p={k:k,sr:(X&&X.sr)||dsr(k)};if(isS(k)){if(l&&l.py=='u'&&bzEq(k)!='bw')p.py='u';p.sets=(l&&l.sets)?l.sets.map(function(q){var o={kg:q.kg,rp:q.rp,m:true};if(q.kg2!=null){o.kg2=q.kg2;o.rp2=q.rp2||0;o.m2=true}return o}):[{kg:l?l.kg:0,rp:l?l.rp:0},{kg:0,rp:0},{kg:0,rp:0}];try{var sg=sugOf(p);if(sg&&sg.ef&&sg.kg>0&&sg.kg!=workKg(p))sugApply(p,sg.kg)}catch(e){}try{pyFill(p)}catch(e){}}return p}
+function mkEx(k){var X=EXL[k],l=X&&X.sets?{sets:X.sets,py:X.py}:lastOf(k),p={k:k,sr:(X&&X.sr)||dsr(k)};if(isS(k)){if(l&&l.py=='u'&&bzEq(k)!='bw')p.py='u';p.sets=(l&&l.sets)?l.sets.map(function(q){var o={kg:q.kg,rp:q.rp,m:true};if(q.kg2!=null){o.kg2=q.kg2;o.rp2=q.rp2||0;o.m2=true}return o}):[{kg:l?l.kg:0,rp:l?l.rp:0},{kg:0,rp:0},{kg:0,rp:0}];try{pyFill(p)}catch(e){}}return p}
 function addEx(k){plan.push(mkEx(k));savePl();render()}
 function r25(x){return Math.round(x/2.5)*2.5}
 function area(k){var e=E[k],m=(e[4]||'').split(/[,(—]/)[0].trim();return m.indexOf('תלת')==0?'תלת':(e[1]=='ידיים'?'דו':e[1])}
@@ -1952,12 +1952,12 @@ function incE(k,kg){var q=bzEq(k);if(WUN!='lb'&&q=='db')return Math.round((kg+2)
 function hardOf(k){var r=null;Object.keys(EZ).some(function(h){if(EZ[h][0]==k&&E[h]){r=h;return true}});return r}
 function sugEf(p,l,r){var t=topOf(l),kg=+t.kg||0,rp=+t.rp||0,lo=calMode()?5:6,hi=8,cur=workKg(p),nk=kg,msg,L=['','קל','בינוני','קשה'][r];if(!(rp>0))return null;
  if(!(kg>0)){var h=hardOf(p.k);msg=r==1?'באימון הקודם '+rp+' חזרות, וזה היה קל ← היום נסה '+(rp+2)+(h?', או עבור ל'+E[h][0]:'')+'.':r==2?'באימון הקודם '+rp+' חזרות בבינוני ← היום נסה '+(rp+1)+'.':'באימון הקודם '+rp+' חזרות, וזה היה קשה ← היום אותו מספר, בטכניקה נקייה.';return{kg:0,btn:false,msg:msg}}
- if(r==1){nk=incE(p.k,kg);msg=uk(kg)+' × '+rp+' היה קל ← היום: '+uk(nk)+', '+lo+'–'+hi+' חזרות.'}
- else if(r==2){if(rp>=hi){nk=incE(p.k,kg);msg='הגעת ל-'+rp+' חזרות בבינוני ← היום: '+uk(nk)+', '+lo+'–'+(hi-1)+' חזרות.'}else msg=uk(kg)+' × '+rp+' בבינוני ← היום: '+uk(kg)+', נסה '+(rp+1)+' חזרות.'}
+ if(r==1){nk=incE(p.k,kg);msg=uk(kg)+' × '+rp+' היה קל ← מומלץ לעלות היום: '+uk(kg)+' ← '+uk(nk)+' (+'+uk(Math.round((nk-kg)*100)/100)+'), '+lo+'–'+hi+' חזרות.'}
+ else if(r==2){if(rp>=hi){nk=incE(p.k,kg);msg='הגעת ל-'+rp+' חזרות עם '+uk(kg)+' בבינוני ← מומלץ לעלות היום: '+uk(kg)+' ← '+uk(nk)+' (+'+uk(Math.round((nk-kg)*100)/100)+'), '+lo+'–'+(hi-1)+' חזרות.'}else msg=uk(kg)+' × '+rp+' בבינוני ← היום: '+uk(kg)+', נסה '+(rp+1)+' חזרות.'}
  else{var li=lastIdx(p.k),pv=li>=0?prevOf(li,p.k):null,pt=pv?topOf(pv):null;
-  if(pv&&efOf(pv)==3&&Math.abs((+pt.kg||0)-kg)<0.01&&rp<(+pt.rp||0)){nk=uwr(kg*0.9);msg='פעמיים ברצף היה קשה והחזרות ירדו ('+(+pt.rp)+' ← '+rp+'). היום מורידים ל-'+uk(nk)+' כדי להתאושש ולחזור חזק יותר.'}
+  if(pv&&efOf(pv)==3&&Math.abs((+pt.kg||0)-kg)<0.01&&rp<(+pt.rp||0)){nk=uwr(kg*0.9);msg='פעמיים ברצף היה קשה והחזרות ירדו ('+(+pt.rp)+' ← '+rp+'). מומלץ לרדת היום ל-'+uk(nk)+' כדי להתאושש ולחזור חזק יותר.'}
   else msg=uk(kg)+' × '+rp+' היה קשה ← היום אותו משקל, נסה לעשות את אותן חזרות נקי יותר.'}
- if(cur==nk&&nk!=kg)msg+=' ✓ המשקל כבר עודכן.';return{kg:nk,msg:msg,btn:cur!=nk,ef:1}}
+ if(cur==nk&&nk!=kg)msg+=' ✓ עדכנת.';return{kg:nk,msg:msg,btn:cur!=nk,ef:1}}
 function sugOf(p){var l=lastOf(p.k);if(!l)return null;var er=efOf(l);if(er)return sugEf(p,l,er);var t=topOf(l),kg=+t.kg||0,rp=+t.rp||0;if(calMode()&&CAL[p.k]&&!(kg>0)&&rp>0)return{kg:0,btn:false,msg:rp>=8?'באימון הקודם הגעת ל-8 חזרות. אם הצלחת 3 סטים של 8 נקיות, עבור לגרסה קשה יותר של התרגיל והתחל שוב מ-5 חזרות.':'באימון הקודם עשית '+rp+' חזרות. נסה להוסיף חזרה אחת בכל סט.'};if(!(kg>0&&rp>0))return null;var cur=workKg(p),nk=kg,msg;
  if(rp>=8){nk=incK(kg);msg=cur==nk?'מתחיל מ-'+uk(nk)+', אחרי '+rp+' חזרות ב-'+uk(kg)+' באימון הקודם ✓':'באימון הקודם עשית '+rp+' חזרות ב-'+uk(kg)+', אז אפשר להעלות ל-'+uk(nk)+'.'}
  else if(rp>=6)msg='באימון הקודם עשית '+rp+' חזרות ב-'+uk(kg)+'. נסה להגיע ל-8 חזרות באותו משקל, ואז תעלה.';
@@ -1968,7 +1968,7 @@ var SU={"dbfly":"ספסל שטוח. כפות הרגליים על הרצפה, ש�
 var RST3=['squat','frontsq','deadlift','sumo','rdl','hack','bench','incline','declpress','ohp','row','tbar','press','hip','split'];
 function restR(k){var f=GEN=='f';if(calMode()&&CAL[k])return['1.5','1.5'];if(E[k][2]=='i')return f?['1–1.5','1–1.5']:['1–2','1–1.5'];if(RST3.indexOf(k)>=0)return f?['1.5–2.5','1.5–2.5']:['2–3','2–3'];return f?['1–2','1–2']:['1.5–2','1.5–2']}
 function restHtml(p,i){if(!isS(p.k))return'';var rr=restR(p.k),h='<div class="rst">⏱ מנוחה בין סטים: '+rr[0]+' דקות. בין תרגילים: '+rr[1]+' דקות. עדיין מרגיש את השריר חזק? תנוח עוד, עד שאפשר לתת הכל בסט הבא.</div>';
- var s=sugOf(p);if(s)h+='<div class="sgw">💡 '+s.msg+(s.btn?' <button class="ap" data-i="'+i+'">החל '+uk(s.kg)+'</button>':'')+'</div>';
+ var s=sugOf(p);if(s)h+='<div class="sgw">💡 '+s.msg+(s.btn?' <button class="ap" data-i="'+i+'">'+(s.kg>workKg(p)?'⬆️ עלה ל-':'⬇️ רד ל-')+uk(s.kg)+'</button>':'')+'</div>';
  var n=lastNote(p.k);if(n)h+='<div class="wrn">⚠️ באימון הקודם כתבת: '+esc(n)+'</div>';return h}
 $('zone').addEventListener('click',function(e){var b=e.target.closest('.ap');if(!b)return;var i=+b.getAttribute('data-i'),p=plan[i],s=p&&sugOf(p);if(!s)return;sugApply(p,s.kg);savePl();render();toast('עודכן ✓')});
 function sugApply(p,nk){var st=p.sets,T=tIx(p),P=pP(p);if(!st||!st[T])return;var o=parseFloat(st[T].kg)||0,ra=o>0?nk/o:0;st[T].kg=nk;var ok=pyOK(p);for(var q=0;q<3&&q<st.length;q++)if(q!=T){if(ok){st[q].kg=uwr(nk*P[q]);st[q].m=false}else if((parseFloat(st[q].kg)||0)==o)st[q].kg=nk}st.forEach(function(q,j){if(q.kg2!=null&&ra>0)q.kg2=uwr((parseFloat(q.kg2)||0)*ra)})}
