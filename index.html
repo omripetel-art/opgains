@@ -2,10 +2,11 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>(function(){var n=0,seen={};function rep(m,s){try{if(!/(^|\.)omripetel-art\.github\.io$/.test(location.hostname))return;m=String(m||'').slice(0,200);if(!m||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed|offline|network|quota|resource-exhausted|unavailable|deadline|AbortError|extension|cancelled/i.test(m+' '+s))return;if(seen[m]||n>=3)return;seen[m]=1;n++;var v=(document.querySelector('meta[name=opv]')||{}).content||'';fetch('https://opgains-ai.omri-petel.workers.dev/err',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({m:m,s:String(s||'').slice(0,120),v:v,p:location.pathname.slice(0,40),l:(navigator.language||'').slice(0,8)})}).catch(function(){})}catch(e){}}window.addEventListener('error',function(e){var f=e.filename||'';if(f&&f.indexOf(location.origin)!=0)return;rep(e.message,(f.split('/').pop()||'inline')+':'+(e.lineno||0)+':'+(e.colno||0))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;rep(r&&(r.message||r.code)||String(r),'promise')})})()</script>
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612151300">
+<meta name="opv" content="202612151546">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -3171,7 +3172,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!$('rcq'))return
  var g=t.getAttribute&&t.getAttribute('data-rg');if(g!=null&&RC){RC.L[+g].g=parseFloat(t.value)||0;var t2=rcTot(),n=Math.max(1,+$('rcs').value||1),wg=RC.cg>0?RC.cg:t2.g;if(!RC.cgm){RC.cg=0;var cgi=$('rccg');if(cgi)cgi.value=Math.round(rcTot().g)}var Sm=$('rcsums');if(Sm)Sm.innerHTML=rcSums();var row=t.closest('.rcrow'),x=RC.L[+g],r=x.g0>0?x.g/x.g0:0;if(row)row.querySelector('small').textContent=Math.round(x.k*r)+' '+gx('קלוריות')+' · '+gx('חלבון')+' '+r1(x.p*r)}});
 
 /* ===== מאגר מוצרים משותף: מוצר שנסרק נכנס לכל המתאמנים ===== */
-function shClean(r){var o={};['c','n','cat','k','p','cb','f','g','t','sg','sf','na','pm','ns','nv'].forEach(function(k){var v=r[k];if(v!==undefined&&v!==null&&!(typeof v=='number'&&!isFinite(v)))o[k]=v});o.g=100;return o}
+function shClean(r){var o={},N={k:1,p:1,cb:1,f:1,g:1,sg:1,sf:1,na:1};['c','n','cat','k','p','cb','f','g','t','sg','sf','na','pm','ns','nv'].forEach(function(k){var v=r[k];if(v===undefined||v===null)return;if(N[k]){v=+v;if(!isFinite(v))return;v=Math.max(0,Math.min(v,10000))}else if(typeof v=='string'){v=v.replace(/[<>]/g,'').slice(0,k=='n'?80:200)}else if(typeof v!='number'&&typeof v!='boolean')return;else if(typeof v=='number'&&!isFinite(v))return;o[k]=v});if(o.c!=null)o.c=String(o.c).replace(/\D/g,'').slice(0,14);o.g=100;return o}
 function shPush(rec){try{if(!FIR||!FIRU||window.CVM)return;var c=String(rec.c||'').replace(/\D/g,'');if(c.length<6||c.length>14)return;var f=FIR.fs,d=shClean(rec);d.c=c;d.by=FIRU.uid;d.ts=Date.now();d.ks=KSH=='k'?1:0;
  f.getDoc(f.doc(FIR.db,'foods',c)).then(function(x){if(x.exists())return;return f.setDoc(f.doc(FIR.db,'foods',c),d)}).catch(function(){})}catch(e){}}
 function shAdd(d){var c=String(d.c||'');if(!c||!d.n||!(d.k>=0))return 0;if(KSH=='k'&&d.ks===0)return 0;if(CF.some(function(x){return x.c==c}))return 0;var r=shClean(d);r.sh=1;CF.push(r);F.push(cfBuild(r));return 1}
