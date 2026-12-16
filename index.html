@@ -6,7 +6,7 @@
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612161823">
+<meta name="opv" content="202612161829">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -3586,7 +3586,7 @@ document.addEventListener('click',function(e){var id=e.target.id;if(id=='phx'||i
 /* Settings as folders: every card shows only its title until tapped. One folder open at a time. */
 var SETF=(function(){try{return sessionStorage.getItem('setf')}catch(e){return null}})();
 function setFold(){var sb=$('sb');if(!sb)return;
- [].forEach.call(sb.children,function(c){if(!c.classList||!c.classList.contains('card')||c.classList.contains('fld'))return;var sh=c.firstElementChild;if(!sh||!sh.classList.contains('sh'))return;
+ [].forEach.call(sb.children,function(c){if(!c.classList||!c.classList.contains('card')||c.classList.contains('fld')||c.querySelector('.lgr'))return;var sh=c.firstElementChild;if(!sh||!sh.classList.contains('sh'))return;
   var k=(sh.textContent||'').replace(/\s+/g,' ').trim().slice(0,40);c.classList.add('fld');c.setAttribute('data-fk',k);
   var bd=document.createElement('div');bd.className='fbd';while(sh.nextSibling)bd.appendChild(sh.nextSibling);c.appendChild(bd);
   sh.classList.add('fhd');sh.setAttribute('role','button');sh.setAttribute('tabindex','0');
@@ -3595,7 +3595,7 @@ function setFold(){var sb=$('sb');if(!sb)return;
  /* most used first, least used last */
  var W=function(c,i){return c.querySelector('#wst')?1:c.querySelector('#rmw')?2:c.querySelector('[data-smp]')?3:(c.getAttribute('data-fk')||'').indexOf('🆕')>=0?4:c.querySelector('#rfw')?5:c.querySelector('.lgr')?6:c.querySelector('#unseg')?7:c.querySelector('#nmv')?8:c.classList.contains('cpyt')?12:c.querySelector('.dgr2')?11:c.querySelector('a[href^="privacy"]')?10:9};
  var cs=[].filter.call(sb.children,function(c){return c.classList&&c.classList.contains('fld')}).map(function(c,i){return{c:c,w:W(c,i),i:i}});
- cs.sort(function(a,b){return a.w-b.w||a.i-b.i});var q=sb.querySelector(':scope>.stq');if(q)sb.insertBefore(q,sb.firstChild);
+ cs.sort(function(a,b){return a.w-b.w||a.i-b.i});var q=sb.querySelector(':scope>.stq');if(q)sb.insertBefore(q,sb.firstChild);var lg=[].filter.call(sb.children,function(c){return c.classList&&c.classList.contains('card')&&c.querySelector('.lgr')})[0];if(lg)sb.insertBefore(lg,sb.firstChild);
  cs.forEach(function(o){sb.appendChild(o.c)});[].forEach.call(sb.querySelectorAll(':scope>.note'),function(n){sb.appendChild(n)})}
 function setFoldTap(h){var c=h.parentNode,sb=$('sb'),op=!c.classList.contains('open');
  [].forEach.call(sb.querySelectorAll(':scope>.fld.open'),function(x){if(x!==c){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')}});
