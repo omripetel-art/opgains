@@ -6,7 +6,7 @@
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612161242">
+<meta name="opv" content="202612161710">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -2474,7 +2474,7 @@ async function firSignIn(){
  try{await gPop()}
  catch(e){var c=(e&&e.code)||'';if(c!='auth/popup-closed-by-user'&&c!='auth/cancelled-popup-request')toast('ההתחברות נכשלה')}}
 /* Google sign-in: inside the Android app use the phone's account picker (Google blocks its sign-in page inside apps), on the web the usual popup */
-var GCID='';function gPop(){if(OPN&&OPN.gsi&&GCID)return opn('gSignIn',GCID).then(function(r){if(r&&r.idToken)return FIR.au.signInWithCredential(FIR.auth,FIR.au.GoogleAuthProvider.credential(r.idToken));throw{code:r&&r.cancel?'auth/popup-closed-by-user':'auth/native-failed'}});return FIR.au.signInWithPopup(FIR.auth,gProv())}
+var GCID='716906006764-5325lfvtb1edsjhkjbl11j20hpeikuug.apps.googleusercontent.com';function gPop(){if(OPN&&OPN.gsi&&GCID)return opn('gSignIn',GCID).then(function(r){if(r&&r.idToken)return FIR.au.signInWithCredential(FIR.auth,FIR.au.GoogleAuthProvider.credential(r.idToken));throw{code:r&&r.cancel?'auth/popup-closed-by-user':'auth/native-failed'}});return FIR.au.signInWithPopup(FIR.auth,gProv())}
 function gProv(){var p=new FIR.au.GoogleAuthProvider();try{p.setCustomParameters({prompt:'select_account'})}catch(e){}return p}
 function acSwitch(uid){var keep={src:1,ref:1,refat:1,lang:1,opv_seen:1,wnseen:1,upasked:1,un:1,gacc:1,accKeep:1,acc:1,cfb:1},o={};try{Object.keys(localStorage).forEach(function(k){if(keep[k])o[k]=localStorage.getItem(k)});localStorage.clear();Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k])});localStorage.setItem('bkuid',uid);sessionStorage.clear()}catch(e){}
  toast('🔄 '+gx('נכנסת לחשבון אחר, טוען את הנתונים שלו…'));setTimeout(function(){try{location.reload()}catch(e){}},700)}
