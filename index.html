@@ -7,7 +7,7 @@
 <script>var LANG='he';try{var _l=null;try{_l=localStorage.getItem('lang')}catch(e){}if(!_l&&/^lang:/.test(window.name))_l=window.name.slice(5);if(!_l){var _o=null;try{_o=localStorage.getItem('cpyok')||localStorage.getItem('seen')||localStorage.getItem('prof')||localStorage.getItem('nm')}catch(e){}_l=_o?'he':'en';try{localStorage.setItem('lang',_l)}catch(e){}}if(_l=='en'||_l=='ru'||_l=='ar')LANG=_l}catch(e){}document.documentElement.classList.add('ld');if(LANG!='he'){var _h=document.documentElement;_h.lang=LANG;_h.dir=LANG=='ar'?'rtl':'ltr'}</script>
 <script>try{window.CVM=JSON.parse(localStorage.getItem('cv')||'null')}catch(e){window.CVM=null}</script>
 <script>try{if(!((localStorage.getItem('acc')||localStorage.getItem('gacc'))&&(sessionStorage.getItem('unl')||localStorage.getItem('accKeep')=='1')))document.documentElement.className='lk'}catch(e){}</script>
-<meta name="opv" content="202612190118">
+<meta name="opv" content="202612190932">
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1004,6 +1004,10 @@ label{overflow-wrap:anywhere}
 #ynmenu button span{display:inline;margin:0;font-size:inherit;line-height:inherit}
 #ynbtx{display:inline;font-size:inherit;line-height:inherit;margin:0}
 #ynw.hide{display:none}
+/* YNDBG patch183: TEMPORARY diagnostic overlay - hidden unless long-press on Yuna or ?yndebug=1 */
+#yndbg{position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.88);color:#7dff7a;border:1px solid #3a5f3a;border-radius:8px;padding:6px 22px 6px 8px;font:10px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;pointer-events:none;direction:ltr;text-align:left;max-width:82vw}
+#yndbg.hide{display:none}
+#yndbgx{pointer-events:auto;position:absolute;top:1px;right:3px;background:none;border:0;color:#ff8080;font:700 13px/1 monospace;cursor:pointer;padding:3px}
 #ynimg{width:62px;display:block;position:relative;z-index:2;pointer-events:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45));transform-origin:50% 59%}
 @keyframes ynidle{0%,100%{transform:rotate(-1.7deg) translateY(0)}28%{transform:rotate(1.3deg) translateY(-2px)}52%{transform:rotate(-.7deg) translateY(1px)}76%{transform:rotate(1.8deg) translateY(-1px)}}
 #ynbub{pointer-events:auto;position:absolute;bottom:calc(100% + 2px);right:16px;width:max-content;max-width:208px;background:#fff;color:#14161a;font-size:13px;font-weight:700;line-height:1.35;padding:8px 26px 8px 10px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
@@ -1261,6 +1265,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 </div>
 <nav class="nav"><button id="t8" class="on" onclick="tab(8)"><span>🏠</span>בית</button><button id="t1" onclick="tab(1)"><span>🍽️</span>תזונה</button><button id="t2" onclick="tab(2)"><span>🏋️</span>אימון</button><button id="t3" onclick="tab(3)"><span>📊</span>התקדמות</button>
 <div id="ynw" class="hide"><div id="ynmenu" class="hide"><button id="ynhide" type="button">⏻ <span>הסתר את יונה</span></button><button id="ynask" type="button">💬 <span>לשאול אותך שאלה</span></button><button id="yngen" type="button" disabled>🚹 <span>שינוי לגבר</span> <span class="ynsm">בקרוב</span></button></div><div id="ynbub" class="hide"><span id="ynbtx">היי, אני יונה, מאמנת הבינה המלאכותית שלך</span><button id="ynbx" type="button" aria-label="✕">✕</button></div><div id="ynfig"><img id="ynrleg" alt="" draggable="false"><img id="ynrtop" alt="" draggable="false"><img id="ynimg" alt="יונה" draggable="false"></div><div id="ynhit"></div></div></nav>
+<div id="yndbg" class="hide"><button id="yndbgx" type="button" aria-label="close">✕</button><span id="yndbgt"></span></div>
 <div id="gyk" class="hide"><div class="gykc" id="gykc"></div></div>
 <div id="upk" class="hide"><div class="gykc" id="upkc"></div></div>
 <div id="cpk" class="hide"><div class="gykc"><h2 style="margin:0 0 10px">© זכויות יוצרים ותנאי שימוש</h2><div id="cpkb" class="cpyt"></div><button class="pri" id="cpkok">הבנתי</button></div></div>
@@ -4134,6 +4139,35 @@ Object.assign(GXT,{
 'יונה יושבת על תפריט הניווט, מעל כפתור הבית. לוחצים עליה לאפשרויות, ואפשר להסתיר אותה גם מכאן.':["Yuna sits on the navigation bar, above the Home button. Tap her for options, and you can hide her from here too.","Юна сидит на панели навигации, над кнопкой «Главная». Нажмите на неё, чтобы открыть опции, скрыть её можно и здесь.","يونا تجلس على شريط التنقل، فوق زر الرئيسية. اضغط عليها للخيارات، ويمكنك إخفاؤها من هنا أيضًا."],
 'חדש: יונה אומרת לך דברים חכמים לפי היום שלך: אם עברת את הקלוריות, אם חסר לך חלבון, אם היום יום אימון, וכל הכבוד על אימון ועל שינוי במשקל':["New: Yuna tells you smart things based on your day: if you went over your calories, if you are short on protein, if today is a training day, plus a well done for workouts and weight changes","Новое: Юна говорит тебе умные вещи по твоему дню: если ты превысил калории, если не хватает белка, если сегодня день тренировки, и поздравляет с тренировками и изменениями веса","جديد: يونا تخبرك بأشياء ذكية حسب يومك: إذا تجاوزت سعراتك، أو نقصك البروتين، أو كان اليوم يوم تدريب، مع التهنئة على التمارين وتغيّرات الوزن"]});
 ynInit();
+/* ===== YNDBG patch183: TEMPORARY mascot diagnostic overlay =====
+   Toggle: long-press (600ms) on Yuna (#ynhit), or open the page with ?yndebug=1.
+   Read-only: it only MEASURES values, it never moves the mascot. Remove after diagnosis. */
+var YNDBG={on:false,iv:null,supp:false};
+function ynDbgTxt(){var w=$('ynw'),im=$('ynimg'),nv=document.querySelector('.nav'),t=$('yndbgt');if(!w||!im||!nv||!t)return;
+ var nr=nv.getBoundingClientRect(),wr=w.getBoundingClientRect(),ir=im.getBoundingClientRect();
+ var a=ynAnchor(),fe=(ir.top+ir.height*a)-nr.top,cs='';try{cs=getComputedStyle(w).bottom}catch(e){}
+ function r(x){return Math.round(x*10)/10}
+ t.textContent='YNDBG patch183\n'
+ +'innerHeight '+window.innerHeight+'\n'
+ +'docEl.clientHeight '+document.documentElement.clientHeight+'\n'
+ +'visualViewport.h '+(window.visualViewport?r(visualViewport.height):'n/a')+'\n'
+ +'nav.top '+r(nr.top)+' nav.h '+r(nr.height)+'\n'
+ +'img offH '+im.offsetHeight+' natH '+(im.naturalHeight||0)+'\n'
+ +'ynw bottom(css) '+cs+'\n'
+ +'ynw rect t '+r(wr.top)+' b '+r(wr.bottom)+'\n'
+ +'mode '+YN.mode+' temp '+YN.temp+'\n'
+ +'anim '+YN.anim+' animId '+YN.animId+' legsPx '+YN.legsPx+'\n'
+ +'anchor '+a+'\n'
+ +'FEET err '+(fe>=0?'+':'')+r(fe)+' px'}
+function ynDbgSet(on){YNDBG.on=on;var p=$('yndbg');if(!p)return;p.className=on?'':'hide';clearInterval(YNDBG.iv);if(on){ynDbgTxt();YNDBG.iv=setInterval(ynDbgTxt,200)}}
+(function(){var hit=$('ynhit');if(!hit)return;var tm=null;
+ function clr(){clearTimeout(tm);tm=null}
+ hit.addEventListener('pointerdown',function(){clr();tm=setTimeout(function(){tm=null;YNDBG.supp=true;setTimeout(function(){YNDBG.supp=false},900);ynDbgSet(!YNDBG.on)},600)});
+ ['pointerup','pointercancel','pointerleave'].forEach(function(ev){hit.addEventListener(ev,clr)});
+ hit.addEventListener('contextmenu',function(e){if(tm||YNDBG.supp)e.preventDefault()});
+ document.addEventListener('click',function(e){if(YNDBG.supp&&(e.target==hit||hit.contains(e.target))){YNDBG.supp=false;e.stopPropagation();e.preventDefault()}},true);
+ var x=$('yndbgx');if(x)x.addEventListener('click',function(){ynDbgSet(false)});
+ if(/[?&]yndebug=1/.test(location.search))ynDbgSet(true)})();
 /* ===== ברקוד + מזון חדש ===== */
 var BCS={stream:null,t:0,det:null};
 function bcDet(){if(BCS.det)return BCS.det;if(!('BarcodeDetector' in window))return null;try{BCS.det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})}catch(e){try{BCS.det=new BarcodeDetector()}catch(e2){BCS.det=null}}return BCS.det}
