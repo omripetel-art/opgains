@@ -1,3 +1,21 @@
+/* Push notifications (patch211): Firebase Messaging background handler, so a coach-chat
+   push is shown even when the app is closed. The config is the app's public web config
+   (the same values as in the app code). If the messaging library cannot load, the
+   offline cache below keeps working exactly as before. */
+try {
+  importScripts('https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js');
+  importScripts('https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging-compat.js');
+  firebase.initializeApp({apiKey:'AIzaSyABrhL8mSDAzQUjSVYiZQTvoXJdz511LE0',authDomain:'opgains-aecc0.firebaseapp.com',projectId:'opgains-aecc0',storageBucket:'opgains-aecc0.firebasestorage.app',messagingSenderId:'716906006764',appId:'1:716906006764:web:8f53f3112124650352bdc9'});
+  firebase.messaging().onBackgroundMessage(function(payload){
+    var n=(payload&&payload.notification)||{};
+    return self.registration.showNotification(n.title||'OP Gains',{body:n.body||'💬 הודעה חדשה בצ׳אט',icon:'icon-192.png',tag:'opg-chat',data:{url:'./'}});
+  });
+} catch(e) { /* messaging is optional - never break the offline cache */ }
+self.addEventListener('notificationclick',function(e){e.notification.close();
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
+    for(var i=0;i<list.length;i++){if('focus' in list[i])return list[i].focus()}
+    if(clients.openWindow)return clients.openWindow((e.notification.data&&e.notification.data.url)||'./');
+  }))});
 /* OP Gains service worker: works offline (gym basements) and loads fast on weak signal. */
 var C='opgains-v2',CORE=['./','index.html','ilf.js','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
 var EXT=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
