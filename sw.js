@@ -24,6 +24,7 @@ self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(func
 function put(req,r){if(r&&(r.ok||r.type=='opaque')){var cp=r.clone();caches.open(C).then(function(c){c.put(req,cp)})}return r}
 function cached(req,nav){return caches.match(req,{ignoreSearch:true}).then(function(m){return m||(nav?caches.match('index.html'):undefined)})}
 self.addEventListener('fetch',function(e){var q=e.request;if(q.method!='GET')return;var u=q.url,same=new URL(u).origin==location.origin;
+ if(same&&/\.mp4$/.test(new URL(u).pathname))return; // demo clips: straight from the network, videos need byte ranges
  if(!same){if(!EXT.test(u))return;
   // fonts and the Firebase library: from the phone first, refresh in the background
   e.respondWith(caches.match(q).then(function(m){var net=fetch(q).then(function(r){return put(q,r)}).catch(function(){return m});return m||net}));return}
